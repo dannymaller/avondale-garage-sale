@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Loft — Property Manager</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Outfit:wght@400;500;600;700&display=swap');
+:root{--bg:#faf9fb;--surface:#fff;--surface-2:#f5f3ff;--border:#e4e0f0;--ink:#1a1333;--text:#3b3256;--muted:#7c7394;--faint:#a099b4;--brand:#7c3aed;--brand-dark:#6d28d9;--brand-soft:#ede9fe;--neg:#ef4444;--neg-soft:#fef2f2;--link:#7c3aed;--nav:#0f0b21;--nav-2:#1c1640;--nav-text:#c4b5fd;--shadow:0 1px 2px rgba(15,23,42,.06),0 1px 3px rgba(15,23,42,.08);--shadow-lg:0 10px 30px rgba(15,23,42,.15)}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Outfit',-apple-system,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}button,input,select,textarea{font-family:inherit}
+.lf{font-family:'Space Grotesk',sans-serif}.num{font-variant-numeric:tabular-nums}
+.app{display:flex;min-height:100vh}
+.side{width:222px;flex-shrink:0;background:var(--nav);color:var(--nav-text);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;z-index:30}
+.brand{padding:18px 18px 14px;display:flex;align-items:center;gap:10px}.brand .mark{width:28px;height:28px;border-radius:7px;background:var(--brand);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-family:'Space Grotesk';font-size:14px}.brand .name{font-family:'Space Grotesk';font-weight:700;color:#fff;font-size:16px;letter-spacing:-.2px}.brand .sub{font-size:10.5px;color:#8290a0;margin-top:-2px}
+.snav{padding:4px 10px;display:flex;flex-direction:column;gap:1px;flex:1}.snav-s{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#5e6d7e;padding:12px 9px 5px;font-weight:600}
+.snav-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px;color:var(--nav-text);cursor:pointer;font-weight:500;font-size:13px;border:none;background:none;text-align:left;width:100%;position:relative}.snav-item:hover{background:var(--nav-2);color:#e8edf2;padding-left:13px}.snav-item.active{background:var(--nav-2);color:#fff}.snav-item.active .ic{color:var(--brand)}.snav-item.active::before{content:'';position:absolute;left:-10px;top:50%;transform:translateY(-50%);width:3px;height:16px;background:var(--brand);border-radius:0 3px 3px 0;animation:rise .18s ease}
+.side-foot{padding:10px;border-top:1px solid #2c3a49}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 20px;height:54px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20}
+.topbar h1{font-family:'Space Grotesk';font-size:18px;color:var(--ink);font-weight:700;letter-spacing:-.3px;display:flex;align-items:center;gap:8px}
+.breadcrumb{font-size:13px;color:var(--muted);font-weight:500;cursor:pointer}.breadcrumb:hover{color:var(--link)}
+.content{padding:16px 20px 90px;max-width:1160px;width:100%;margin:0 auto}
+.btn{display:inline-flex;align-items:center;gap:6px;border-radius:7px;font-weight:600;font-size:13px;padding:8px 13px;cursor:pointer;border:1px solid transparent}.btn:active:not(:disabled){transform:scale(.97)}.btn:disabled{opacity:.4;cursor:not-allowed}.btn-primary{background:var(--brand);color:#fff}.btn-primary:hover:not(:disabled){background:var(--brand-dark)}.btn-ghost{background:var(--surface);color:var(--text);border-color:var(--border)}.btn-ghost:hover{background:var(--surface-2)}.btn-danger{background:var(--neg);color:#fff}.btn-link{background:none;border:none;color:var(--link);font-weight:600;cursor:pointer;font-size:13px;padding:0}.btn-sm{padding:5px 10px;font-size:12px}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer}.icon-btn:hover{background:var(--surface-2);color:var(--text);transform:translateY(-1px)}.icon-btn:active{transform:translateY(0) scale(.94)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow)}.card-pad{padding:13px 15px}.card-h{display:flex;align-items:center;justify-content:space-between;padding:12px 15px;border-bottom:1px solid var(--border);position:relative;overflow:visible}.card-h h3{font-family:'Space Grotesk';font-size:14px;color:var(--ink);font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:13px 14px;box-shadow:var(--shadow);position:relative;overflow:hidden}.stat:hover{box-shadow:0 4px 14px rgba(16,24,40,.1);transform:translateY(-1px)}.stat .lab{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}.stat .val{font-family:'Space Grotesk';font-size:24px;font-weight:700;color:var(--ink);margin-top:5px;letter-spacing:-.4px;font-variant-numeric:tabular-nums}.stat .meta{font-size:12px;color:var(--muted);margin-top:2px}.stat .accent{position:absolute;left:0;top:0;bottom:0;width:3px}.pos{color:#14b8a6}.neg{color:var(--neg)}
+
+/* filter bar */
+.fbar{background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow);padding:12px 14px;margin-bottom:14px}
+.frow{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.ffield{display:flex;flex-direction:column;gap:4px;min-width:130px;flex:1;max-width:200px}
+.ffield.wide{min-width:170px;max-width:260px}
+.ffield label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.ffield .sel,.ffield .inp{padding:7px 9px;font-size:13px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--ink);outline:none;width:100%}
+.ffield .sel:focus,.ffield .inp:focus{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-soft)}
+.ffoot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid var(--border)}
+.fcount{font-size:12px;color:var(--muted)}
+.active-filters{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.filter-pill{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:20px;background:var(--brand-soft);color:var(--brand-dark);cursor:pointer;border:none}
+.filter-pill:hover{background:#d0e8d8}
+
+/* receipts */
+.receipt-row{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 6px;margin-bottom:16px}
+.receipt{flex:0 0 148px;background:var(--surface);border:1px solid var(--border);border-radius:9px;box-shadow:var(--shadow);position:relative;cursor:pointer;transition:box-shadow .18s ease,transform .12s ease}
+.receipt:hover{box-shadow:0 4px 14px rgba(16,24,40,.1);transform:translateY(-1px)}
+.receipt .topc{height:3px;border-radius:9px 9px 0 0}.receipt .rp{padding:11px 12px}.receipt .cat{font-size:10.5px;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:4px;margin-bottom:5px}.receipt .merch{font-family:'Space Grotesk';font-weight:700;color:var(--ink);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.receipt .dt{font-size:11px;color:var(--faint);margin-top:1px}.receipt .amt{font-family:'Space Grotesk';font-weight:700;text-align:right;color:var(--ink);border-top:1px dashed var(--border);margin-top:10px;padding-top:7px;font-variant-numeric:tabular-nums;font-size:13.5px}
+
+.tabs{display:flex;gap:1px;border-bottom:1px solid var(--border);margin-bottom:0}.tab{padding:9px 15px;font-weight:600;font-size:13px;color:var(--muted);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;margin-bottom:-1px}.tab.active{color:var(--ink);border-bottom-color:var(--brand)}
+.tbl{width:100%;border-collapse:collapse}.tbl th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600;padding:8px 11px;border-bottom:1px solid var(--border);background:var(--surface-2);cursor:pointer;white-space:nowrap;user-select:none}.tbl th.ta-r{text-align:right}.tbl th:hover{color:var(--ink)}.tbl th .sort-arrow{font-size:9px;margin-left:2px}.tbl td{padding:9px 11px;border-bottom:1px solid var(--border);vertical-align:middle}.tbl tr:last-child td{border-bottom:none}.tbl tr.row:hover td{background:var(--surface-2)}.tbl tr.row-click:hover td:first-child{color:var(--brand)}.ta-r{text-align:right}
+.cat-bar{width:3px;align-self:stretch;border-radius:3px;min-height:30px;display:inline-block}.merch-cell{display:flex;align-items:center;gap:9px}.merch-name{font-weight:600;color:var(--ink);font-size:13px}.merch-cat{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:4px;margin-top:1px}
+.money{font-family:'Space Grotesk';font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}.usd{font-size:10px;color:var(--faint);font-weight:600;margin-left:2px}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block}#syncDot{animation:breathe 2.4s ease-in-out infinite}.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:16px}.tag{font-size:11px;font-weight:600;color:var(--muted);background:var(--surface-2);border:1px solid var(--border);padding:2px 7px;border-radius:5px}
+.recurring{color:var(--link);font-size:11.5px;font-weight:600;display:inline-flex;align-items:center;gap:3px}
+.clickable{cursor:pointer}.clickable:hover{color:var(--link);text-decoration:underline}
+.field{display:flex;flex-direction:column;gap:4px}.field label{font-size:11.5px;font-weight:600;color:var(--text)}
+.inp,.sel,.txa{border:1px solid var(--border);border-radius:7px;padding:8px 10px;font-size:13px;color:var(--ink);background:var(--surface);outline:none;width:100%}.inp:focus,.sel:focus,.txa:focus{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-soft)}.txa{resize:vertical;min-height:56px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.chk{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--text);cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(20,28,38,.45);display:flex;align-items:flex-start;justify-content:center;padding:44px 14px;z-index:100;overflow:auto;backdrop-filter:blur(2px)}.modal{background:var(--surface);border-radius:12px;width:100%;max-width:520px;box-shadow:var(--shadow-lg);overflow:hidden;animation:rise .2s ease}.modal.wide{max-width:640px}.modal-h{display:flex;align-items:center;justify-content:space-between;padding:15px 18px;border-bottom:1px solid var(--border)}.modal-h h2{font-family:'Space Grotesk';font-size:17px;color:var(--ink);font-weight:700}.modal-b{padding:18px;display:flex;flex-direction:column;gap:12px;max-height:65vh;overflow:auto}.modal-f{padding:14px 18px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--surface-2)}
+.empty{text-align:center;padding:36px 16px;color:var(--muted)}.row-grid{display:grid;gap:12px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:200px;padding-top:8px}.barcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}.barpair{display:flex;align-items:flex-end;gap:2px;height:100%;width:100%;justify-content:center}.bar{width:40%;max-width:14px;border-radius:3px 3px 0 0;min-height:2px;transition:height .3s}.barlab{font-size:10px;color:var(--muted)}.chart-legend{display:flex;gap:14px;font-size:11.5px;color:var(--muted);margin-top:8px}
+.donut{width:110px;height:110px;border-radius:50%;flex-shrink:0;position:relative}.donut::after{content:"";position:absolute;inset:20px;background:var(--surface);border-radius:50%}
+.legend{display:flex;flex-direction:column;gap:7px;flex:1}.legend-item{display:flex;align-items:center;justify-content:space-between;font-size:12.5px}.legend-l{display:flex;align-items:center;gap:7px;color:var(--text)}
+.prop-card{border:1px solid var(--border);border-radius:10px;padding:14px;background:var(--surface);box-shadow:var(--shadow);transition:box-shadow .15s}.prop-card:hover{box-shadow:0 4px 12px rgba(16,24,40,.12)}.unit-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-top:1px solid var(--border);font-size:13px}
+.unit-edit{border:1px solid var(--border);border-radius:9px;padding:9px;background:var(--surface-2)}
+.unit-edit-row{display:grid;grid-template-columns:1fr 100px 1fr 28px;gap:7px;align-items:center}
+.unit-addons{margin-top:6px;padding-left:4px}
+.addon-row{display:grid;grid-template-columns:1fr 100px 28px;gap:7px;align-items:center;margin-bottom:5px}
+.addon-row.sub{grid-template-columns:14px 1fr 100px 28px}
+.addon-arrow{color:var(--faint);font-size:14px;text-align:center}
+.unit-addon-line{display:flex;align-items:center;justify-content:space-between;padding:4px 0 4px 16px;font-size:12.5px;color:var(--muted)}
+.inp-inline{font-family:inherit;font-size:13px;font-weight:500;color:var(--ink);border:1px solid transparent;background:transparent;border-radius:6px;padding:4px 7px;width:100%;max-width:160px;transition:border-color .12s,background .12s}.inp-inline:hover{border-color:var(--border);background:var(--surface-2)}.inp-inline:focus{outline:none;border-color:var(--brand);background:var(--surface)}
+.tabs{display:flex;gap:2px;margin-bottom:16px;border-bottom:1px solid var(--border)}
+.tab{font-family:inherit;font-size:13.5px;font-weight:600;color:var(--muted);background:none;border:none;padding:9px 16px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .12s}
+.tab:hover{color:var(--ink)}
+.tab.active{color:var(--brand);border-bottom-color:var(--brand)}
+.demo-banner{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#7c3aed;color:#fff;font-size:13px;text-align:center;padding:9px 16px;box-shadow:0 -2px 10px rgba(0,0,0,.12)}
+.demo-banner b{font-weight:700}
+body.has-demo-banner .content{padding-bottom:60px}
+.detail-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;flex-wrap:wrap;gap:10px}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}.rise{animation:rise .25s ease}
+@keyframes popIn{from{opacity:0;transform:scale(.96) translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.5)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes breathe{0%,100%{opacity:1}50%{opacity:.45}}
+.chip-enter{animation:popIn .16s ease}
+.botnav{display:none}
+details summary::-webkit-details-marker{display:none}
+.prev-tenants[open] summary .chev{transform:rotate(180deg)}
+.sync-m{display:none}
+.sync-m #syncDotMDot{width:7px;height:7px;border-radius:50%;background:#14b8a6;display:inline-block;animation:breathe 2.4s ease-in-out infinite}
+::-webkit-scrollbar{height:8px;width:8px}::-webkit-scrollbar-thumb{background:#cfd6dd;border-radius:8px}
+@media(max-width:860px){.side{display:none}.sync-m{display:inline-flex}.content{padding:12px 12px 94px;max-width:100%}.topbar{padding:0 12px}.stats{grid-template-columns:repeat(2,1fr)}.row-grid{grid-template-columns:1fr!important}.grid2{grid-template-columns:1fr}.ffield{min-width:100px;max-width:none}.card{overflow-x:auto}.botnav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--nav);border-top:1px solid #2c3a49;z-index:60;padding:4px 2px;justify-content:space-around}.botnav button{flex:1;background:none;border:none;color:var(--nav-text);display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px;font-size:9px;font-weight:600;cursor:pointer;line-height:1}.botnav button.active{color:#fff}.botnav button.active .ic{color:var(--brand)}.overlay{padding:10px 8px}}
+@media(max-width:440px){.stats{grid-template-columns:1fr}.botnav button span{display:none}.topbar h1{font-size:16px}.frow{gap:8px}.ffield{min-width:45%}}
+@media(max-width:680px){
+ .card{overflow-x:visible}
+ .tbl thead{display:none}
+ .tbl,.tbl tbody{display:block;width:100%}
+ .tbl tbody tr{display:block;width:100%;border:1px solid var(--border);border-radius:9px;margin-bottom:8px;padding:4px 12px;background:var(--surface)}
+ .tbl tbody tr:hover td{background:none!important}
+ .tbl td{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 0;border:none;border-bottom:1px solid var(--border);text-align:right;min-height:20px}
+ .tbl tbody tr td:last-child{border-bottom:none}
+ .tbl td::before{content:attr(data-label);font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);font-weight:600;text-align:left;flex-shrink:0;white-space:nowrap}
+ .tbl td:not([data-label]){justify-content:flex-end}
+ .tbl td.empty{justify-content:center}.tbl td.empty::before{content:none}
+ .inp-inline{max-width:none;text-align:right}
+ .ffield{min-width:100%;max-width:none;flex-basis:100%}
+ .ffield.wide{min-width:100%;max-width:none}
+ .frow{gap:10px}
+ .modal-f{flex-wrap:wrap}.modal-f .btn,.modal-f .btn-primary{flex:1;justify-content:center}
+ .detail-header{flex-direction:column;align-items:flex-start;gap:10px}
+ .unit-edit-row{grid-template-columns:1fr 80px 28px}
+ .unit-edit-row input[data-k="tenant"]{grid-column:1/-1}
+ .addon-row{grid-template-columns:1fr 80px 28px}
+ .addon-row.sub{grid-template-columns:12px 1fr 70px 28px}
+}
+#chartTip{position:fixed;z-index:50;pointer-events:none;background:var(--nav);color:#e8edf2;border-radius:9px;padding:10px 14px;font-size:12.5px;display:none;box-shadow:var(--shadow-lg);min-width:160px}
+.row-click{cursor:pointer}
+.crumb{font-weight:700;color:var(--ink);white-space:nowrap}
+.bcount{background:var(--surface-2);border-radius:10px;padding:1px 9px;font-weight:700;font-size:12px}
+.bulk-dd{position:relative}
+.bulk-menu{position:absolute;top:calc(100% + 6px);left:0;min-width:210px;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 34px rgba(15,23,42,.16);z-index:70;overflow:hidden;animation:popIn .14s ease;transform-origin:top left}
+.bulk-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 14px;font-size:13px;font-weight:500;color:var(--text);background:none;border:none;cursor:pointer}
+.bulk-item:hover{background:var(--surface-2)}
+.bulk-item.danger{color:var(--neg)}
+.bulk-pop{padding:14px;min-width:250px}
+.bulk-pop h4{font-size:14px;font-weight:700;color:var(--ink);margin:0 0 10px}
+.bulk-pop .bp-f{display:flex;justify-content:flex-end;gap:12px;align-items:center;margin-top:12px}
+.qe-tr td{background:var(--brand-soft);padding:14px 16px;border-left:3px solid var(--brand)}
+.qe-grid{display:grid;grid-template-columns:1.3fr .9fr 1fr .8fr;gap:8px;align-items:start}
+.qe-grid2{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:8px;margin-top:8px;align-items:start}
+.qe-foot{display:flex;align-items:center;gap:12px;margin-top:9px}
+.qe-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.qe-save{background:#41b336;color:#fff;border:none;border-radius:10px;width:46px;align-self:stretch;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.qe-save:hover{background:#3aa030}
+.qe-x{background:none;border:none;color:#b6bec7;cursor:pointer;display:flex;align-items:center;justify-content:center;width:24px;flex-shrink:0}
+.qe-x:hover{color:var(--muted)}
+.qe-wrap{display:flex;gap:10px;align-items:stretch}
+@media(max-width:860px){.qe-grid,.qe-grid2{grid-template-columns:1fr 1fr}.qe-actions{width:100%}.qe-save{flex:1;align-self:auto;height:44px}.qe-wrap{flex-direction:column}}
+*{transition:background-color .15s ease,border-color .15s ease,box-shadow .18s ease,transform .12s ease,opacity .15s ease}
+input,select,textarea,.bar,.dot,.status-pill{transition:none}
+input,select,textarea{transition:border-color .12s ease,background-color .12s ease}
+.bell-wrap{position:relative}
+.bell-btn{position:relative;background:none;border:none;color:var(--muted);cursor:pointer;padding:6px;border-radius:7px;display:flex;align-items:center}
+.bell-btn:hover{background:var(--surface-2);color:var(--ink)}
+.bell-btn.has{color:var(--ink)}
+.bell-badge{position:absolute;top:0;right:0;min-width:15px;height:15px;padding:0 4px;border-radius:8px;background:var(--neg);color:#fff;font-size:9.5px;font-weight:700;display:flex;align-items:center;justify-content:center;line-height:1;animation:pop .22s ease}
+.bell-panel{position:absolute;top:calc(100% + 8px);right:0;width:min(370px,calc(100vw - 24px));background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 34px rgba(15,23,42,.16);z-index:80;overflow:hidden;transform-origin:top right;animation:popIn .16s ease}
+.bell-panel .bp-h{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-bottom:1px solid var(--border);font-size:12px;font-weight:700;color:var(--ink)}
+.bell-panel .bp-list{max-height:340px;overflow-y:auto}
+.bp-item{display:flex;gap:9px;padding:11px 14px;border-bottom:1px solid var(--border);align-items:flex-start}
+.bp-item:last-child{border-bottom:none}
+.bp-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:5px;background:var(--neg)}
+.bp-dot.warn{background:#f59e0b}.bp-dot.info{background:var(--link)}
+.bp-body{flex:1;min-width:0}
+.bp-type{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.bp-msg{font-size:12.5px;color:var(--text);line-height:1.4;margin-top:1px}
+.bp-x{background:none;border:none;color:var(--faint);cursor:pointer;padding:2px;border-radius:5px;flex-shrink:0;line-height:0}
+.bp-x:hover{background:var(--surface-2);color:var(--ink)}
+.bp-empty{padding:26px 14px;text-align:center;font-size:12.5px;color:var(--muted)}
+.status-pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:12px;text-transform:uppercase;letter-spacing:.02em}
+.status-pill.active{background:#ecfdf5;color:#0f766e}
+.status-pill.expiring{background:#fef8e8;color:#a16207}
+.status-pill.expired{background:var(--neg-soft);color:var(--neg)}
+.status-pill.mtm{background:#ede9fe;color:var(--link)}
+.status-pill.paid{background:#ecfdf5;color:#0f766e}
+.status-pill.late{background:var(--neg-soft);color:var(--neg)}
+.status-pill.vacant{background:var(--surface-2);color:var(--faint)}
+#chartTip .ct-m{font-weight:700;font-size:13.5px;color:#fff;margin-bottom:6px}
+#chartTip .ct-r{display:flex;justify-content:space-between;gap:18px;padding:2px 0}
+#chartTip .ct-v{font-weight:700;font-variant-numeric:tabular-nums;font-family:'Space Grotesk',sans-serif}
+#chartTip .ct-d{border-top:1px solid #2e1f5e;margin-top:4px;padding-top:4px}
+</style>
+</head>
+<body>
+<div id="chartTip"></div>
+<div class="app">
+<aside class="side">
+ <div class="brand"><div class="mark lf">L</div><div><div class="name">Loft</div><div class="sub">Property manager</div></div></div>
+ <nav class="snav" id="nav"></nav>
+ <div class="side-foot"><div style="display:flex;align-items:center;gap:7px;padding:4px 10px;font-size:11px;color:var(--nav-text)"><span id="syncDot" style="width:7px;height:7px;border-radius:50%;background:#14b8a6;flex-shrink:0"></span>Cloud synced</div><button class="snav-item" data-nav="reports"><span class="ic" data-i="settings"></span> Data &amp; settings</button></div>
+</aside>
+<div class="main">
+ <header class="topbar"><h1 id="pageTitle">Dashboard</h1><div style="display:flex;align-items:center;gap:10px"><span id="syncDotM" class="sync-m" title="Cloud synced"><span id="syncDotMDot"></span></span><div class="bell-wrap"><button class="bell-btn" id="bellBtn" title="Notifications"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span id="bellCount" class="bell-badge" style="display:none">0</span></button><div class="bell-panel" id="bellPanel" style="display:none"></div></div><div id="topAction"></div></div></header>
+ <main class="content rise" id="content"></main>
+</div>
+</div>
+<nav class="botnav" id="botnav"></nav>
+<div id="modalRoot"></div>
+<script>
+/* ===== ICONS ===== */
+const IC={dashboard:'<path d="M3 13h8V3H3zM13 21h8V11h-8zM13 3v6h8V3zM3 21h8v-6H3z"/>',expenses:'<path d="M4 2h12l4 4v16l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M8 7h8M8 11h8M8 15h5"/>',income:'<path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/>',properties:'<path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M9 13h.01M9 17h.01M15 9h.01M15 13h.01M15 17h.01"/>',vendors:'<path d="M3 9l1-5h16l1 5M4 9v11h16V9M4 9h16M9 20v-6h6v6"/>',reports:'<path d="M3 3v18h18M8 17V9M13 17V5M18 17v-7"/>',plus:'<path d="M12 5v14M5 12h14"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/>',edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/>',download:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',upload:'<path d="M12 21V9M7 14l5-5 5 5M5 3h14"/>',check:'<path d="M20 6L9 17l-5-5"/>',x:'<path d="M18 6L6 18M6 6l12 12"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.5-2.4 1a7 7 0 0 0-1.7-1L14.5 3h-5l-.3 2.5a7 7 0 0 0-1.7 1l-2.4-1-2 3.5L3 11a7 7 0 0 0 0 2l-2 1.5 2 3.5 2.4-1a7 7 0 0 0 1.7 1l.3 2.5h5l.3-2.5a7 7 0 0 0 1.7-1l2.4 1 2-3.5-2-1.5a7 7 0 0 0 .1-1z"/>',repeat:'<path d="M17 2l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/>',alert:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>',back:'<path d="M15 18l-6-6 6-6"/>',tenants:'<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 12h6M9 16h6"/>',copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',moveout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>',chevron:'<path d="M6 9l6 6 6-6"/>',filter:'<line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2.2" fill="var(--surface)"/><circle cx="15" cy="12" r="2.2" fill="var(--surface)"/><circle cx="8" cy="18" r="2.2" fill="var(--surface)"/>'};
+function svg(n,s){s=s||16;return`<svg class="ic" viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]||''}</svg>`;}
+
+/* ===== DATA ===== */
+const CATEGORIES=[{name:"Advertising",color:"#ec6f3d"},{name:"Auto & Travel",color:"#0288d1"},{name:"Cleaning & Maintenance",color:"#f0a73e"},{name:"Insurance",color:"#7e57c2"},{name:"Legal & Professional",color:"#6d4c41"},{name:"Management Fees",color:"#009688"},{name:"Meals & Entertainment",color:"#c9852a"},{name:"Mortgage Interest",color:"#5b6b7a"},{name:"Repairs",color:"#d6418a"},{name:"Supplies",color:"#93c83d"},{name:"Property Taxes",color:"#ef4444"},{name:"Utilities",color:"#3b9fd1"},{name:"Other",color:"#90a4ae"}];
+const catColor=n=>(CATEGORIES.find(c=>c.name===n)||{color:"#90a4ae"}).color;
+const CAT_MAP=[["repairs & maintenance","Repairs"],["repairs","Repairs"],["contractor","Repairs"],["cleaning","Cleaning & Maintenance"],["maintenance","Cleaning & Maintenance"],["insurance","Insurance"],["legal","Legal & Professional"],["professional","Legal & Professional"],["mortgage","Mortgage Interest"],["tax","Property Taxes"],["license","Property Taxes"],["supplies","Supplies"],["camera","Supplies"],["hardware","Supplies"],["utilit","Utilities"],["water","Utilities"],["garbage","Utilities"],["gas & elect","Utilities"],["electric","Utilities"],["advertis","Advertising"],["car","Auto & Travel"],["truck","Auto & Travel"],["travel","Auto & Travel"],["management","Management Fees"]];
+function mapCategory(raw){if(!raw)return"Other";const s=String(raw).toLowerCase();const e=CATEGORIES.find(c=>c.name.toLowerCase()===s);if(e)return e.name;for(const[k,v]of CAT_MAP){if(s.includes(k))return v;}return"Other";}
+const DEFAULT_VENDORS=[["Menards","Repairs"],["The Home Depot","Repairs"],["Lowe's","Repairs"],["Ace Hardware","Supplies"],["Bullis Lock Co","Supplies"],["ComEd","Utilities"],["Peoples Gas","Utilities"],["Chicago Dept. of Water Mgmt","Utilities"],["Waste Management","Cleaning & Maintenance"],["Cook County Treasurer","Property Taxes"],["State Farm","Insurance"],["Plumber","Repairs"],["Electrician","Repairs"],["HVAC Contractor","Repairs"],["Landscaping / Lawn","Cleaning & Maintenance"],["Snow Removal","Cleaning & Maintenance"],["Pest Control","Cleaning & Maintenance"],["Roofing Contractor","Repairs"],["Painter","Repairs"],["Cleaning Service","Cleaning & Maintenance"]].map((v,i)=>({id:"v"+i,name:v[0],category:v[1]}));
+const SEED_PROPERTIES=[{id:"p1",name:"Davlin",address:"3021 N Davlin Ct, Chicago, IL 60618",units:[{id:"u1",label:"Unit 1",rent:2450,tenant:"Tenant"},{id:"u2",label:"Unit 2",rent:0,tenant:"Owner-occupied"},{id:"u3",label:"Unit B",rent:1750,tenant:"Tenant"}]},{id:"p2",name:"Springfield",address:"Springfield, IL",units:[{id:"s1",label:"Unit 1",rent:1600,tenant:"Tenant"},{id:"s2",label:"Unit 2",rent:1700,tenant:"Tenant"},{id:"s3",label:"Unit B",rent:1100,tenant:"Tenant"}]}];
+const SEED_EXPENSES=[{id:"e1",date:"2026-06-01",vendor:"Segundo",category:"Cleaning & Maintenance",amount:75,description:"Garbage",propertyId:"p1",unitId:"",recurring:true},{id:"e2",date:"2026-05-05",vendor:"Menards",category:"Repairs",amount:11.94,description:"wax seal, toilet bolts",propertyId:"p1",unitId:"u1",recurring:false},{id:"e3",date:"2026-05-05",vendor:"Menards",category:"Repairs",amount:9.38,description:"wax seal, toilet bolts",propertyId:"p1",unitId:"u1",recurring:false},{id:"e4",date:"2026-05-04",vendor:"Menards",category:"Repairs",amount:41.31,description:"garage remote, toilet bolts",propertyId:"p1",unitId:"",recurring:false},{id:"e5",date:"2026-05-04",vendor:"Menards",category:"Repairs",amount:20.94,description:"drain auger, toilet bolts",propertyId:"p1",unitId:"u3",recurring:false},{id:"e6",date:"2026-05-04",vendor:"Bullis Lock Co",category:"Supplies",amount:3.86,description:"garage key dupe",propertyId:"p1",unitId:"",recurring:false},{id:"e7",date:"2026-04-15",vendor:"ComEd",category:"Utilities",amount:187.42,description:"April electric",propertyId:"p1",unitId:"",recurring:true},{id:"e8",date:"2026-04-15",vendor:"Peoples Gas",category:"Utilities",amount:134.00,description:"April gas - boiler",propertyId:"p1",unitId:"",recurring:true},{id:"e9",date:"2026-03-01",vendor:"Segundo",category:"Cleaning & Maintenance",amount:75,description:"Garbage",propertyId:"p1",unitId:"",recurring:true},{id:"e10",date:"2026-02-01",vendor:"Segundo",category:"Cleaning & Maintenance",amount:75,description:"Garbage",propertyId:"p1",unitId:"",recurring:true},{id:"e11",date:"2026-01-15",vendor:"Cook County Treasurer",category:"Property Taxes",amount:2847.00,description:"1st installment 2026",propertyId:"p1",unitId:"",recurring:false}];
+const SEED_INCOME=[{id:"i1",date:"2026-06-01",propertyId:"p1",unitId:"u1",tenant:"Unit 1 tenant",amount:2450,method:"Zelle",notes:""},{id:"i2",date:"2026-06-02",propertyId:"p1",unitId:"u3",tenant:"Unit B tenant",amount:1750,method:"Check",notes:""},{id:"i3",date:"2026-05-01",propertyId:"p1",unitId:"u1",tenant:"Unit 1 tenant",amount:2450,method:"Zelle",notes:""},{id:"i4",date:"2026-05-02",propertyId:"p1",unitId:"u3",tenant:"Unit B tenant",amount:1750,method:"Check",notes:""},{id:"i5",date:"2026-04-01",propertyId:"p1",unitId:"u1",tenant:"Unit 1 tenant",amount:2450,method:"Zelle",notes:""},{id:"i6",date:"2026-04-02",propertyId:"p1",unitId:"u3",tenant:"Unit B tenant",amount:1750,method:"Check",notes:""},{id:"i7",date:"2026-03-01",propertyId:"p1",unitId:"u1",tenant:"Unit 1 tenant",amount:2450,method:"Zelle",notes:""},{id:"i8",date:"2026-03-02",propertyId:"p1",unitId:"u3",tenant:"Unit B tenant",amount:1750,method:"Check",notes:""}];
+
+/* ===== STATE ===== */
+const KEY="ledgerhouse_v2";
+const IS_DEMO=/demo/i.test(location.hostname)||/[?&]demo\b/.test(location.search)||location.pathname.replace(/\/+$/,"").toLowerCase().endsWith("/demo");
+let S={view:"dashboard",detailProp:null,detailExp:null,detailTenant:null,portalTab:"tenants",properties:[],expenses:[],income:[],vendors:[],leases:[],leaseHistory:[],dismissed:[],feeWaivers:{},
+ drive:{enabled:false,rootId:null,folders:{},lastBackup:null},
+ filters:{dateRange:"thisYear",dateFrom:"",dateTo:"",propertyId:"",unitId:"",category:"",vendor:"",query:"",recurring:"",tenant:""},
+ sort:{expenses:{col:"date",dir:"desc"},income:{col:"date",dir:"desc"}}};
+let _saveTimer;
+function save(){
+ if(IS_DEMO){try{sessionStorage.setItem("loft_demo",JSON.stringify({properties:S.properties,expenses:S.expenses,income:S.income,vendors:S.vendors,leases:S.leases}));}catch(e){}return;}
+ const d={properties:S.properties,expenses:S.expenses,income:S.income,vendors:S.vendors,leases:S.leases,leaseHistory:S.leaseHistory,dismissed:S.dismissed,feeWaivers:S.feeWaivers,drive:S.drive};
+ try{localStorage.setItem(KEY,JSON.stringify(d));}catch(e){}
+ clearTimeout(_saveTimer);
+ _saveTimer=setTimeout(()=>{
+  fetch('/api/state',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})
+  .then(r=>{if(r.ok)setSyncColor('#14b8a6');})
+  .catch(()=>setSyncColor('#ef4444'));
+ },800);
+}
+function setSyncColor(c){
+ const el=document.getElementById('syncDot');if(el)el.style.background=c;
+ const em=document.getElementById('syncDotMDot');if(em)em.style.background=c;
+}
+async function loadData(){
+ if(IS_DEMO){
+  let d=null;try{d=JSON.parse(sessionStorage.getItem("loft_demo"));}catch(e){}
+  if(!d||!d.properties)d=buildDemoData();
+  S.properties=d.properties;S.expenses=d.expenses;S.income=d.income;S.vendors=d.vendors;S.leases=d.leases||[];
+  S.leaseHistory=d.leaseHistory||[];
+  S.dismissed=[];
+  S.feeWaivers={};
+  S.drive={enabled:false,rootId:null,folders:{},lastBackup:null};
+  return;
+ }
+ let d=null;
+ try{const r=await fetch('/api/state');if(r.ok){const j=await r.json();if(j&&j.properties)d=j;}}catch(e){}
+ if(!d){try{d=JSON.parse(localStorage.getItem(KEY));}catch(e){}}
+ S.properties=d?.properties||JSON.parse(JSON.stringify(SEED_PROPERTIES));
+ S.expenses=d?.expenses||JSON.parse(JSON.stringify(SEED_EXPENSES));
+ S.income=d?.income||JSON.parse(JSON.stringify(SEED_INCOME));
+ S.vendors=d?.vendors||JSON.parse(JSON.stringify(DEFAULT_VENDORS));
+ S.leases=d?.leases||[];
+ S.leaseHistory=d?.leaseHistory||[];
+ S.dismissed=d?.dismissed||[];
+ S.feeWaivers=d?.feeWaivers||{};
+ S.drive=Object.assign({enabled:false,rootId:null,folders:{},lastBackup:null},d?.drive||{});
+ reconcileTenantNames();
+}
+/* Leases are the source of truth. Older data stored a separate name on the unit,
+   which could drift. Push lease names down once so every screen agrees. */
+function reconcileTenantNames(){
+ let changed=false;
+ S.leases.forEach(l=>{
+  const name=(l.tenantName||"").trim();
+  if(!name)return;
+  const u=S.properties.find(p=>p.id===l.propertyId)?.units.find(x=>x.id===l.unitId);
+  if(u&&(u.tenant||"").trim()!==name){u.tenant=name;changed=true;}
+ });
+ S.income.forEach(i=>{
+  const cur=(i.tenant||"").trim();
+  if(cur&&cur!=="Tenant"&&cur!=="Occupied")return;
+  if(!i.unitId)return;
+  const name=tenantFor(i.propertyId,i.unitId);
+  if(name&&name!==cur){i.tenant=name;changed=true;}
+ });
+ if(changed&&!IS_DEMO)save();
+}
+/* ===== GOOGLE DRIVE =====
+   Paste your OAuth client ID from Google Cloud Console between the quotes below. */
+const GOOGLE_CLIENT_ID="377921157155-ruf4c2mjgamqrhjgb0t9884hlis2qdb4.apps.googleusercontent.com";
+const DRIVE_SCOPE="https://www.googleapis.com/auth/drive.file";
+const DRIVE_ROOT="Loft";
+let _tok=null,_tokExp=0,_tokClient=null,_gisP=null;
+
+function driveOn(){return !IS_DEMO&&!!GOOGLE_CLIENT_ID&&!!(S.drive&&S.drive.enabled);}
+
+function loadGIS(){
+ if(_gisP)return _gisP;
+ _gisP=new Promise((res,rej)=>{
+  if(window.google&&window.google.accounts&&window.google.accounts.oauth2)return res();
+  const s=document.createElement("script");
+  s.src="https://accounts.google.com/gsi/client";s.async=true;s.defer=true;
+  s.onload=()=>res();s.onerror=()=>rej(new Error("Could not reach Google sign-in."));
+  document.head.appendChild(s);
+ });
+ return _gisP;
+}
+
+async function driveToken(interactive){
+ if(_tok&&Date.now()<_tokExp-60000)return _tok;
+ if(!GOOGLE_CLIENT_ID)throw new Error("No Google client ID set in index.html.");
+ await loadGIS();
+ return new Promise((res,rej)=>{
+  if(!_tokClient)_tokClient=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:DRIVE_SCOPE,callback:()=>{}});
+  _tokClient.callback=r=>{
+   if(r.error){rej(new Error(r.error_description||r.error));return;}
+   _tok=r.access_token;_tokExp=Date.now()+((parseInt(r.expires_in,10)||3600)*1000);res(_tok);
+  };
+  _tokClient.error_callback=e=>rej(new Error(e&&e.type==="popup_closed"?"Sign-in window was closed.":((e&&e.type)||"Sign-in failed.")));
+  _tokClient.requestAccessToken({prompt:interactive?"consent":""});
+ });
+}
+
+async function driveApi(url,opts,interactive){
+ const t=await driveToken(interactive);
+ const o=Object.assign({},opts||{});
+ o.headers=Object.assign({},o.headers||{},{Authorization:"Bearer "+t});
+ let r=await fetch(url,o);
+ if(r.status===401){_tok=null;const t2=await driveToken(interactive);o.headers.Authorization="Bearer "+t2;r=await fetch(url,o);}
+ if(!r.ok)throw new Error("Drive "+r.status+" "+(await r.text()).slice(0,160));
+ return r;
+}
+
+const qEsc=s=>String(s).replace(/\\/g,"\\\\").replace(/'/g,"\\'");
+
+async function driveFind(name,parent,isFolder,interactive){
+ const q="name='"+qEsc(name)+"' and trashed=false and '"+parent+"' in parents"+(isFolder?" and mimeType='application/vnd.google-apps.folder'":"");
+ const r=await driveApi("https://www.googleapis.com/drive/v3/files?pageSize=1&fields=files(id)&q="+encodeURIComponent(q),null,interactive);
+ const j=await r.json();
+ return (j.files&&j.files[0]&&j.files[0].id)||null;
+}
+
+async function driveMkdir(name,parent,interactive){
+ const r=await driveApi("https://www.googleapis.com/drive/v3/files?fields=id",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:name,mimeType:"application/vnd.google-apps.folder",parents:[parent]})},interactive);
+ return (await r.json()).id;
+}
+
+async function drivePath(path,interactive){
+ S.drive=S.drive||{};S.drive.folders=S.drive.folders||{};
+ if(!S.drive.rootId)S.drive.rootId=await driveFind(DRIVE_ROOT,"root",1,interactive)||await driveMkdir(DRIVE_ROOT,"root",interactive);
+ if(!path){save();return S.drive.rootId;}
+ let parent=S.drive.rootId,acc="";
+ for(const seg of path.split("/").filter(Boolean)){
+  acc=acc?acc+"/"+seg:seg;
+  if(S.drive.folders[acc]){parent=S.drive.folders[acc];continue;}
+  const id=await driveFind(seg,parent,1,interactive)||await driveMkdir(seg,parent,interactive);
+  S.drive.folders[acc]=id;parent=id;
+ }
+ save();return parent;
+}
+
+async function driveUpload(blob,name,folderId,mime,replaceId,interactive){
+ const bnd="loft"+Math.random().toString(36).slice(2);
+ const meta=replaceId?{name:name}:{name:name,parents:[folderId]};
+ const body=new Blob(["--"+bnd+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n",JSON.stringify(meta),"\r\n--"+bnd+"\r\nContent-Type: "+(mime||"application/octet-stream")+"\r\n\r\n",blob,"\r\n--"+bnd+"--"]);
+ const url="https://www.googleapis.com/upload/drive/v3/files"+(replaceId?"/"+replaceId:"")+"?uploadType=multipart&fields=id,name,webViewLink";
+ const r=await driveApi(url,{method:replaceId?"PATCH":"POST",headers:{"Content-Type":"multipart/related; boundary="+bnd},body:body},interactive);
+ return await r.json();
+}
+
+function snapshot(){return {properties:S.properties,expenses:S.expenses,income:S.income,vendors:S.vendors,leases:S.leases,leaseHistory:S.leaseHistory,dismissed:S.dismissed,feeWaivers:S.feeWaivers};}
+
+async function driveBackup(force){
+ if(IS_DEMO||!GOOGLE_CLIENT_ID||!(S.drive&&S.drive.enabled))return false;
+ const last=S.drive.lastBackup?Date.parse(S.drive.lastBackup):0;
+ if(!force&&Date.now()-last<864e5)return false;
+ const fid=await drivePath("Backups",force);
+ const name="loft-backup-"+todayISO()+".json";
+ const existing=await driveFind(name,fid,0,force);
+ await driveUpload(new Blob([JSON.stringify(snapshot(),null,2)],{type:"application/json"}),name,fid,"application/json",existing,force);
+ S.drive.lastBackup=new Date().toISOString();save();return true;
+}
+
+async function driveConnect(){
+ await driveToken(true);
+ S.drive=Object.assign({rootId:null,folders:{},lastBackup:null},S.drive||{},{enabled:true});
+ await drivePath("Backups",true);
+ await drivePath("Documents",true);
+ save();
+}
+
+function driveDisconnect(){
+ if(_tok&&window.google&&google.accounts&&google.accounts.oauth2){try{google.accounts.oauth2.revoke(_tok,()=>{});}catch(e){}}
+ _tok=null;_tokExp=0;
+ S.drive=Object.assign({},S.drive||{},{enabled:false});
+ save();
+}
+
+function buildDemoData(){
+ const today=new Date();const iso=d=>d.toISOString().slice(0,10);
+ const mAgo=n=>{const d=new Date(today);d.setMonth(d.getMonth()-n);return d;};
+ const props=[
+  {id:"d1",name:"Maple Court",address:"412 Maple Ave, Oak Park, IL 60302",addons:[{id:"da1",label:"Laundry",rent:90}],units:[
+   {id:"dm1",label:"Unit 1",rent:1850,tenant:"Sarah Klein",addons:[{id:"dg1",label:"Garage",rent:120}]},
+   {id:"dm2",label:"Unit 2",rent:1650,tenant:"James Ortega",addons:[]},
+   {id:"dm3",label:"Garden",rent:1400,tenant:"Priya Nair",addons:[]}]},
+  {id:"d2",name:"Riverside Duplex",address:"88 River Rd, Evanston, IL 60201",addons:[],units:[
+   {id:"dr1",label:"Upper",rent:2100,tenant:"The Bennett Family",addons:[]},
+   {id:"dr2",label:"Lower",rent:1900,tenant:"Marcus Lee",addons:[]}]}
+ ];
+ const vendors=[{id:"dv1",name:"ComEd",category:"Utilities"},{id:"dv2",name:"City Water Dept",category:"Utilities"},{id:"dv3",name:"Lowe's",category:"Supplies"},{id:"dv4",name:"Rapid Plumbing",category:"Repairs"},{id:"dv5",name:"GreenLawn Care",category:"Cleaning & Maintenance"},{id:"dv6",name:"State Farm",category:"Insurance"},{id:"dv7",name:"First National Mortgage",category:"Mortgage Interest"}];
+ const income=[],expenses=[];let ei=0,xi=0;
+ const rentMap=[["d1","dm1",1850],["d1","dm2",1650],["d1","dm3",1400],["d2","dr1",2100],["d2","dr2",1900]];
+ for(let m=9;m>=0;m--){const dt=mAgo(m);
+  rentMap.forEach(([pid,uid,amt])=>{const d=new Date(dt);d.setDate(2);income.push({id:"di"+(ei++),date:iso(d),propertyId:pid,unitId:uid,tenant:props.find(p=>p.id===pid).units.find(u=>u.id===uid).tenant,amount:amt,method:"Zelle",notes:""});});
+  const d=new Date(dt);d.setDate(2);income.push({id:"di"+(ei++),date:iso(d),propertyId:"d1",unitId:"",tenant:"Laundry",amount:90,method:"Cash",notes:"Laundry income"});
+  // recurring expenses
+  const e1=new Date(dt);e1.setDate(1);expenses.push({id:"dx"+(xi++),date:iso(e1),propertyId:"d1",vendor:"First National Mortgage",category:"Mortgage Interest",amount:2240,description:"Mortgage interest",unitId:"",recurring:true});
+  const e2=new Date(dt);e2.setDate(8);expenses.push({id:"dx"+(xi++),date:iso(e2),propertyId:"d1",vendor:"ComEd",category:"Utilities",amount:180+Math.round(Math.random()*60),description:"Common area electric",unitId:"",recurring:true});
+  const e3=new Date(dt);e3.setDate(12);expenses.push({id:"dx"+(xi++),date:iso(e3),propertyId:"d2",vendor:"City Water Dept",category:"Utilities",amount:140+Math.round(Math.random()*40),description:"Water & sewer",unitId:"",recurring:true});
+ }
+ // a few one-off repairs
+ expenses.push({id:"dx"+(xi++),date:iso(mAgo(2)),propertyId:"d1",vendor:"Rapid Plumbing",category:"Repairs",amount:485,description:"Water heater repair, Unit 2",unitId:"dm2",recurring:false});
+ expenses.push({id:"dx"+(xi++),date:iso(mAgo(4)),propertyId:"d2",vendor:"Lowe's",category:"Supplies",amount:212.4,description:"Paint and fixtures",unitId:"",recurring:false});
+ expenses.push({id:"dx"+(xi++),date:iso(mAgo(1)),propertyId:"d1",vendor:"GreenLawn Care",category:"Cleaning & Maintenance",amount:160,description:"Fall cleanup",unitId:"",recurring:false});
+ // leases, one expiring soon to demo alerts
+ const soon=new Date(today);soon.setDate(soon.getDate()+24);
+ const future=new Date(today);future.setMonth(future.getMonth()+8);
+ const leases=[
+  {id:"dl1",propertyId:"d1",unitId:"dm1",tenantName:"Sarah Klein",tenantEmail:"sarah.k@email.com",tenantPhone:"(312) 555-0142",leaseStart:iso(mAgo(11)),leaseEnd:iso(soon),monthlyRent:1850,securityDeposit:1850,rentDueDay:1,notes:"Renewal discussion pending.",docName:"",docData:""},
+  {id:"dl2",propertyId:"d2",unitId:"dr1",tenantName:"The Bennett Family",tenantEmail:"bennett@email.com",tenantPhone:"(847) 555-0199",leaseStart:iso(mAgo(4)),leaseEnd:iso(future),monthlyRent:2100,securityDeposit:2100,rentDueDay:1,notes:"",docName:"",docData:""}
+ ];
+ return{properties:props,expenses,income,vendors,leases};
+}
+
+/* ===== HELPERS ===== */
+const uid=()=>Math.random().toString(36).slice(2,10);
+const $=s=>document.querySelector(s);
+const money=n=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(n||0);
+const money0=n=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0}).format(n||0);
+const todayISO=()=>new Date().toISOString().slice(0,10);
+const fmtDate=iso=>{if(!iso)return"";const[y,m,d]=iso.split("-");return`${m}/${d}/${y}`;};
+const yearOf=iso=>iso?.slice(0,4);
+const monthOf=iso=>parseInt(iso?.slice(5,7),10);
+const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const propName=id=>S.properties.find(p=>p.id===id)?.name||"Unassigned";
+const unitLabel=(pid,uid)=>uid&&uid.startsWith&&uid.startsWith("src:")?uid.slice(4):(S.properties.find(p=>p.id===pid)?.units.find(u=>u.id===uid)?.label||"");
+function tenantFor(pid,uid){
+ const l=S.leases.find(x=>x.propertyId===pid&&x.unitId===uid);
+ if(l&&(l.tenantName||"").trim())return l.tenantName.trim();
+ const u=S.properties.find(p=>p.id===pid)?.units.find(x=>x.id===uid);
+ return (u&&u.tenant||"").trim();
+}
+function syncUnitTenant(pid,uid,name){
+ const u=S.properties.find(p=>p.id===pid)?.units.find(x=>x.id===uid);
+ if(u)u.tenant=name||"";
+}
+function unitTenantRoster(pid,uid){
+ const names=[];
+ const p=S.properties.find(x=>x.id===pid),u=p?.units.find(x=>x.id===uid);
+ const l=S.leases.find(x=>x.propertyId===pid&&x.unitId===uid);
+ if(l?.tenantName)names.push(l.tenantName);
+ if(u?.tenant)names.push(u.tenant);
+ S.leaseHistory.filter(x=>x.propertyId===pid&&x.unitId===uid).sort((a,b)=>(b.movedOut||"").localeCompare(a.movedOut||"")).forEach(x=>{if(x.tenantName)names.push(x.tenantName);});
+ return [...new Set(names)];
+}
+const unitRent=u=>(u.rent||0)+(u.addons||[]).reduce((s,a)=>s+(a.rent||0),0);
+const propRent=p=>p.units.reduce((s,u)=>s+unitRent(u),0)+(p.addons||[]).reduce((s,a)=>s+(a.rent||0),0);
+function dlBlob(fn,blob){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=fn;a.click();URL.revokeObjectURL(u);}
+function downloadCSV(fn,rows){const e=v=>{const s=String(v??"");return/[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};dlBlob(fn,new Blob([rows.map(r=>r.map(e).join(",")).join("\n")],{type:"text/csv"}));}
+function parseCSV(text){const rows=[];let field="",row=[],q=false;for(let i=0;i<text.length;i++){const c=text[i];if(q){if(c==='"'){if(text[i+1]==='"'){field+='"';i++;}else q=false;}else field+=c;}else{if(c==='"')q=true;else if(c===','){row.push(field);field="";}else if(c==="\n"){row.push(field);rows.push(row);row=[];field="";}else if(c==="\r"){}else field+=c;}}if(field.length||row.length){row.push(field);rows.push(row);}return rows.filter(r=>r.some(x=>String(x).trim()!==""));}
+function toISO(s){if(!s)return"";s=String(s).trim();if(/^\d{4}-\d{2}-\d{2}/.test(s))return s.slice(0,10);let m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);if(m){let y=m[3];if(y.length===2)y="20"+y;return`${y}-${m[1].padStart(2,"0")}-${m[2].padStart(2,"0")}`;}const d=new Date(s);if(!isNaN(d))return d.toISOString().slice(0,10);return"";}
+const numParse=s=>{const v=parseFloat(String(s).replace(/[^0-9.\-]/g,""));return isNaN(v)?0:v;};
+
+/* ===== DATE RANGES ===== */
+const DATE_RANGES=[["thisMonth","This month"],["lastMonth","Last month"],["last90","Last 90 days"],["thisQuarter","This quarter"],["thisYear","This year"],["lastYear","Last year"],["all","All time"],["custom","Custom range"]];
+function dateBounds(){
+ const dr=S.filters.dateRange,now=new Date(),y=now.getFullYear(),m=now.getMonth();
+ if(dr==="custom")return{from:S.filters.dateFrom,to:S.filters.dateTo};
+ if(dr==="all")return{from:"",to:""};
+ if(dr==="thisMonth")return{from:`${y}-${String(m+1).padStart(2,"0")}-01`,to:todayISO()};
+ if(dr==="lastMonth"){const lm=m===0?11:m-1,ly=m===0?y-1:y;return{from:`${ly}-${String(lm+1).padStart(2,"0")}-01`,to:`${ly}-${String(lm+1).padStart(2,"0")}-${new Date(ly,lm+1,0).getDate()}`};}
+ if(dr==="last90"){const d=new Date(now);d.setDate(d.getDate()-90);return{from:d.toISOString().slice(0,10),to:todayISO()};}
+ if(dr==="thisQuarter"){const qm=Math.floor(m/3)*3;return{from:`${y}-${String(qm+1).padStart(2,"0")}-01`,to:todayISO()};}
+ if(dr==="thisYear")return{from:`${y}-01-01`,to:todayISO()};
+ if(dr==="lastYear")return{from:`${y-1}-01-01`,to:`${y-1}-12-31`};
+ return{from:"",to:""};}
+function dateLabel(){const dr=S.filters.dateRange;const r=DATE_RANGES.find(x=>x[0]===dr);if(dr==="custom")return S.filters.dateFrom&&S.filters.dateTo?`${fmtDate(S.filters.dateFrom)} – ${fmtDate(S.filters.dateTo)}`:"Custom";return r?r[1]:"All time";}
+
+/* ===== FILTER ENGINE ===== */
+function filterItems(items,type){
+ const f=S.filters,{from,to}=dateBounds();
+ return items.filter(e=>(!from||e.date>=from)&&(!to||e.date<=to)&&(!f.propertyId||e.propertyId===f.propertyId)&&(!f.unitId||e.unitId===f.unitId)&&(type!=="expense"||!f.category||e.category===f.category)&&(type!=="expense"||!f.vendor||e.vendor===f.vendor)&&(!f.query||Object.values(e).some(v=>String(v).toLowerCase().includes(f.query.toLowerCase())))&&(type!=="expense"||!f.recurring||(f.recurring==="yes"?e.recurring:!e.recurring))&&(type!=="income"||!f.tenant||(e.tenant||"")===f.tenant));}
+function sortItems(items,key){const{col,dir}=S.sort[key]||{col:"date",dir:"desc"};const m=dir==="asc"?1:-1;return[...items].sort((a,b)=>{if(col==="amount")return(a.amount-b.amount)*m;return String(a[col]||"").localeCompare(String(b[col]||""))*m;});}
+function toggleSort(key,col){const s=S.sort[key];if(s.col===col)s.dir=s.dir==="asc"?"desc":"asc";else{s.col=col;s.dir=col==="date"?"desc":"asc";}render();}
+function sortArrow(key,col){const s=S.sort[key];return s.col===col?`<span class="sort-arrow">${s.dir==="asc"?"▲":"▼"}</span>`:""}
+function activeFilterCount(){const f=S.filters;let c=0;if(f.dateRange!=="all")c++;if(f.propertyId)c++;if(f.unitId)c++;if(f.category)c++;if(f.vendor)c++;if(f.query)c++;if(f.recurring)c++;if(f.tenant)c++;return c;}
+let _qe=null,_qi=null; /* expense / income ids currently open in the inline quick editors */
+let _fOpen=false,_fd=null,_sel=new Set(),_selKind="",_qT=null,_expTab="all";
+let _bo=false,_bview="menu"; /* bulk dropdown open state and current pane */
+let _lq={inc:"",ven:"",ten:""}; /* per-list search text */
+function resetFilters(){S.filters={dateRange:"thisYear",dateFrom:"",dateTo:"",propertyId:"",unitId:"",category:"",vendor:"",query:"",recurring:"",tenant:""};render();}
+
+/* ===== FILTER BAR RENDERER ===== */
+function filterBar(opts){
+ opts=opts||{};const f=S.filters;
+ const vendors=[...new Set(S.expenses.map(e=>e.vendor))].sort();
+ const propUnits=f.propertyId?S.properties.find(p=>p.id===f.propertyId)?.units||[]:opts.lockProp?S.properties.find(p=>p.id===opts.lockProp)?.units||[]:[];
+ return`<div class="fbar"><div class="frow">
+  <div class="ffield"><label>Date range</label><select class="sel" data-f="dateRange">${DATE_RANGES.map(([v,l])=>`<option value="${v}" ${f.dateRange===v?"selected":""}>${l}</option>`).join("")}</select></div>
+  ${f.dateRange==="custom"?`<div class="ffield"><label>From</label><input class="inp" type="date" data-f="dateFrom" value="${f.dateFrom}"></div><div class="ffield"><label>To</label><input class="inp" type="date" data-f="dateTo" value="${f.dateTo}"></div>`:""}
+  ${!opts.lockProp?`<div class="ffield"><label>Property</label><select class="sel" data-f="propertyId"><option value="">All properties</option>${S.properties.map(p=>`<option value="${p.id}" ${f.propertyId===p.id?"selected":""}>${esc(p.name)}</option>`).join("")}</select></div>`:""}
+  ${(f.propertyId||opts.lockProp)&&propUnits.length?`<div class="ffield"><label>Unit</label><select class="sel" data-f="unitId"><option value="">All units</option>${propUnits.map(u=>`<option value="${u.id}" ${f.unitId===u.id?"selected":""}>${esc(u.label)}</option>`).join("")}</select></div>`:""}
+  ${opts.showCategory!==false?`<div class="ffield"><label>Category</label><select class="sel" data-f="category"><option value="">All categories</option>${CATEGORIES.map(c=>`<option ${f.category===c.name?"selected":""}>${c.name}</option>`).join("")}</select></div>`:""}
+  ${opts.showVendor?`<div class="ffield"><label>Vendor</label><select class="sel" data-f="vendor"><option value="">All vendors</option>${vendors.map(v=>`<option ${f.vendor===v?"selected":""}>${esc(v)}</option>`).join("")}</select></div>`:""}
+  ${opts.showTenant?(()=>{const tenants=[...new Set(S.income.filter(i=>i.tenant&&(!f.propertyId||i.propertyId===f.propertyId)).map(i=>i.tenant))].sort();return tenants.length?`<div class="ffield"><label>Tenant</label><select class="sel" data-f="tenant"><option value="">All tenants</option>${tenants.map(t=>`<option ${f.tenant===t?"selected":""}>${esc(t)}</option>`).join("")}</select></div>`:"";})():""}
+  <div class="ffield wide"><label>Search</label><input class="inp" placeholder="Keywords" data-f="query" value="${esc(f.query)}"></div>
+ </div>
+ <div class="ffoot"><button class="btn-link" data-resetfilters>Reset all</button><span class="fcount" id="fcount"></span></div></div>`;}
+function wireFilters(c){
+ c.querySelectorAll("[data-f]").forEach(el=>{const ev=el.tagName==="INPUT"&&el.type!=="date"?"input":"change";el.addEventListener(ev,()=>{S.filters[el.dataset.f]=el.value;if(el.dataset.f==="propertyId"){S.filters.unitId="";const t=S.filters.tenant;if(t&&el.value&&!S.income.some(i=>i.propertyId===el.value&&i.tenant===t))S.filters.tenant="";}render();});});
+ const rb=c.querySelector("[data-resetfilters]");if(rb)rb.onclick=resetFilters;}
+
+/* ===== CHART ===== */
+function showTip(ev,d){const t=document.getElementById('chartTip');t.innerHTML=`<div class="ct-m">${d.m}</div><div class="ct-r"><span>Income</span><span class="ct-v" style="color:#2dd4bf">${money(d.i)}</span></div><div class="ct-r"><span>Expenses</span><span class="ct-v" style="color:#f87171">${money(d.e)}</span></div><div class="ct-r ct-d"><span>Net</span><span class="ct-v" style="color:${d.i-d.e>=0?'#2dd4bf':'#f87171'}">${money(d.i-d.e)}</span></div>`;t.style.display='block';const bx=document.body.getBoundingClientRect();t.style.left=Math.min(ev.clientX+14,window.innerWidth-180)+'px';t.style.top=(ev.clientY-10)+'px';}
+function hideTip(){document.getElementById('chartTip').style.display='none';}
+function cashFlowSVG(monthly){
+ if(!monthly.length)return'<div class="empty">No data</div>';
+ const W=700,H=210,PL=52,PR=8,PT=12,PB=24,cw=W-PL-PR,ch=H-PT-PB;
+ const n=monthly.length,colW=cw/n,barW=Math.min(colW*.5,16);
+ const maxV=Math.max(1,...monthly.map(x=>Math.max(x.inc,x.exp)))*1.12;
+ const yP=v=>PT+ch-(v/maxV)*ch;
+ const grid=[.25,.5,.75,1].map(p=>{const y=yP(maxV*p);const v=maxV*p;const lb=v>=1000?'$'+(v/1000).toFixed(v>=10000?0:1)+'k':'$'+v.toFixed(0);return`<line x1="${PL}" y1="${y}" x2="${W-PR}" y2="${y}" stroke="#eef1f4"/><text x="${PL-5}" y="${y+3.5}" text-anchor="end" fill="#8a95a3" font-size="9.5">${lb}</text>`;}).join('');
+ const bars=monthly.map((m,i)=>{const cx=PL+i*colW+colW/2;const h=Math.max((m.exp/maxV)*ch,1);return`<rect x="${cx-barW/2}" y="${yP(m.exp)}" width="${barW}" height="${h}" rx="2.5" fill="#ef4444" opacity=".25"/>`;}).join('');
+ const pts=monthly.map((m,i)=>({x:PL+i*colW+colW/2,y:yP(m.inc),v:m.inc}));
+ const line=pts.map(p=>`${p.x},${p.y}`).join(' ');
+ const area=`${pts[0].x},${PT+ch} ${line} ${pts[pts.length-1].x},${PT+ch}`;
+ const dots=pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="3.5" fill="#14b8a6" stroke="#fff" stroke-width="1.5"/>`).join('');
+ const xlabs=monthly.map((m,i)=>`<text x="${PL+i*colW+colW/2}" y="${H-4}" text-anchor="middle" fill="#8a95a3" font-size="9.5">${m.lab}</text>`).join('');
+ const hovers=monthly.map((m,i)=>{const x=PL+i*colW;return`<rect x="${x}" y="${PT}" width="${colW}" height="${ch}" fill="transparent" style="cursor:crosshair" onmouseenter="showTip(event,{m:'${m.lab}',i:${m.inc},e:${m.exp}})" onmousemove="showTip(event,{m:'${m.lab}',i:${m.inc},e:${m.exp}})" onmouseleave="hideTip()"/>`;}).join('');
+ return`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block" xmlns="http://www.w3.org/2000/svg"><style>svg text{font-family:'Outfit',sans-serif}</style><line x1="${PL}" y1="${PT+ch}" x2="${W-PR}" y2="${PT+ch}" stroke="#e4e7ec"/>${grid}${bars}<polygon points="${area}" fill="#14b8a6" opacity=".07"/><polyline points="${line}" fill="none" stroke="#14b8a6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${dots}${xlabs}${hovers}</svg>`;}
+
+/* ===== NAV ===== */
+const NAV=[["dashboard","Dashboard"],["expenses","Expenses"],["income","Rent & Income"],["properties","Properties"],["tenants","Tenant Portal"],["vendors","Vendors"],["reports","Reports & Export"]];
+const TITLES={dashboard:"Dashboard",expenses:"Expenses",income:"Rent & Income",properties:"Properties",propertyDetail:"Property",expenseDetail:"Expense",tenants:"Tenant Portal",tenantDetail:"Tenant",vendors:"Vendors",reports:"Reports & Export"};
+const SHORT={dashboard:"Home",expenses:"Expenses",income:"Rent",properties:"Property",tenants:"Tenants",vendors:"Vendors",reports:"Reports"};
+function renderNav(){
+ const navActive=id=>S.view===id||(S.view==="propertyDetail"&&id==="properties")||(S.view==="expenseDetail"&&id==="expenses")||(S.view==="tenantDetail"&&id==="tenants");
+ $("#nav").innerHTML='<div class="snav-s">Workspace</div>'+NAV.map(([id,l])=>`<button class="snav-item ${navActive(id)?"active":""}" data-nav="${id}">${svg(id)} ${l}</button>`).join("");
+ $("#botnav").innerHTML=NAV.map(([id])=>`<button class="${navActive(id)?"active":""}" data-nav="${id}">${svg(id,20)}<span>${SHORT[id]}</span></button>`).join("");}
+function render(){
+ renderNav();
+ renderBell();
+ const t=S.view==="propertyDetail"?S.properties.find(p=>p.id===S.detailProp)?.name||"Property":S.view==="expenseDetail"?S.expenses.find(x=>x.id===S.detailExp)?.vendor||"Expense":S.view==="tenantDetail"?(S.detailTenant||"Tenant"):TITLES[S.view];
+ const bc=S.view==="propertyDetail"?`<span class="breadcrumb" data-nav="properties">Properties</span> › `:S.view==="expenseDetail"?`<span class="breadcrumb" data-nav="expenses">Expenses</span> › `:S.view==="tenantDetail"?`<span class="breadcrumb" data-nav="tenants">Tenant Portal</span> › `:"";
+ $("#pageTitle").innerHTML=bc+esc(t);
+ const acts={expenses:["expense","New Expense"],income:["income","Report Income"],properties:["property","Add Property"],tenants:["lease","Add Lease"],tenantDetail:["income","Report Income"],vendors:["vendor","Add Vendor"]};
+ const m=acts[S.view];
+ $("#topAction").innerHTML=m?`<button class="btn btn-primary" data-open="${m[0]}">${svg("plus",14)} ${m[1]}</button>`:S.view==="propertyDetail"?`<button class="btn btn-ghost" data-nav="properties">${svg("back",14)} All properties</button>`:"";
+ const c=$("#content");c.className="content rise";
+ ({dashboard:viewDash,expenses:viewExp,income:viewInc,properties:viewProps,propertyDetail:viewPropDetail,expenseDetail:viewExpDetail,tenants:viewTenants,tenantDetail:viewTenantDetail,vendors:viewVend,reports:viewReports}[S.view]||viewDash)(c);
+ wireFilters(c);labelizeTables();}
+function labelizeTables(){document.querySelectorAll('.tbl').forEach(tbl=>{const heads=[...tbl.querySelectorAll('thead th')].map(th=>th.textContent.trim());tbl.querySelectorAll('tbody tr').forEach(tr=>{[...tr.children].forEach((td,i)=>{if(heads[i])td.setAttribute('data-label',heads[i]);});});});}
+
+/* ===== DASHBOARD ===== */
+function viewDash(c){
+ const ex=filterItems(S.expenses,"expense"),inc=filterItems(S.income,"income");
+ const tEx=ex.reduce((s,e)=>s+e.amount,0),tIn=revSum(inc),net=tIn-tEx;
+ const{from,to}=dateBounds();
+ const allMonths=[];
+ const _now=new Date();const _curIdx=_now.getFullYear()*12+_now.getMonth();
+ if(from&&to){let d=new Date(from+"T12:00:00");const end=new Date(to+"T12:00:00");while(d<=end){if(d.getFullYear()*12+d.getMonth()<=_curIdx)allMonths.push({y:d.getFullYear(),m:d.getMonth()});d.setMonth(d.getMonth()+1);}}
+ else{const y=_now.getFullYear();for(let i=0;i<=_now.getMonth();i++)allMonths.push({y,m:i});}
+ const monthly=allMonths.map(({y,m})=>{const k=`${y}-${String(m+1).padStart(2,"0")}`;return{lab:MONTHS[m]+(allMonths.length>12?" "+String(y).slice(2):""),inc:revSum(inc.filter(i=>i.date.startsWith(k))),exp:ex.filter(e=>e.date.startsWith(k)).reduce((s,e)=>s+e.amount,0)};}).slice(-18);
+ const byCat=CATEGORIES.map(ct=>({name:ct.name,color:ct.color,value:ex.filter(e=>e.category===ct.name).reduce((s,e)=>s+e.amount,0)})).filter(x=>x.value>0).sort((a,b)=>b.value-a.value);
+ let acc=0;const stops=byCat.map(ct=>{const a=acc,b=acc+(ct.value/(tEx||1))*100;acc=b;return`${ct.color} ${a}% ${b}%`;}).join(",");
+ const perProp=(()=>{const{from,to}=dateBounds();const aE=S.expenses.filter(e=>(!from||e.date>=from)&&(!to||e.date<=to));const aI=S.income.filter(i=>(!from||i.date>=from)&&(!to||i.date<=to));return S.properties.map(p=>{const pi=revSum(aI.filter(x=>x.propertyId===p.id));const pe=aE.filter(x=>x.propertyId===p.id).reduce((s,x)=>s+x.amount,0);return{id:p.id,name:p.name,addr:p.address,units:p.units.length,rent:propRent(p),i:pi,e:pe,net:pi-pe,active:S.filters.propertyId===p.id};});})();
+ const recent=[...ex.map(e=>({...e,_type:"exp"})),...inc.map(i=>({...i,_type:"inc"}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10);
+
+ c.innerHTML=`
+ ${filterBar({showVendor:false,showCategory:false})}
+ <div class="stats">
+  <div class="stat"><span class="accent" style="background:var(--brand)"></span><div class="lab">Income</div><div class="val pos">${money0(tIn)}</div><div class="meta">${inc.length} payments</div></div>
+  <div class="stat"><span class="accent" style="background:var(--neg)"></span><div class="lab">Expenses</div><div class="val neg">${money0(tEx)}</div><div class="meta">${ex.length} entries</div></div>
+  <div class="stat"><span class="accent" style="background:${net>=0?"var(--brand)":"var(--neg)"}"></span><div class="lab">Net Operating</div><div class="val" style="color:${net>=0?"var(--brand)":"var(--neg)"}">${money0(net)}</div><div class="meta">${dateLabel()}</div></div>
+  <div class="stat"><span class="accent" style="background:#5b6b7a"></span><div class="lab">Properties</div><div class="val">${S.properties.length}</div><div class="meta">${S.properties.reduce((s,p)=>s+p.units.length,0)} total units</div></div>
+ </div>
+ <div class="row-grid" style="grid-template-columns:1.6fr 1fr">
+  <div class="card"><div class="card-h"><h3>Cash flow</h3><span class="fcount">${dateLabel()}</span></div>
+   <div class="card-pad">${cashFlowSVG(monthly)}
+   <div class="chart-legend"><span style="display:flex;align-items:center;gap:5px"><span style="width:16px;height:3px;background:var(--brand);border-radius:2px;display:inline-block"></span> Income</span><span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;background:#ef4444;opacity:.3;border-radius:2px;display:inline-block"></span> Expenses</span></div></div></div>
+  <div class="card"><div class="card-h"><h3>Expenses by category</h3></div>
+   <div class="card-pad">${byCat.length?`<div style="display:flex;gap:12px;align-items:center"><div class="donut" style="background:conic-gradient(${stops})"></div><div class="legend">${byCat.slice(0,6).map(ct=>`<div class="legend-item"><span class="legend-l"><span class="dot" style="background:${ct.color}"></span><span class="clickable" data-setfilter='{"category":"${ct.name}","view":"expenses"}'>${esc(ct.name)}</span></span><span class="num" style="font-weight:600;color:var(--ink)">${money0(ct.value)}</span></div>`).join("")}</div></div>`:`<div class="empty">No expenses in this period</div>`}</div></div>
+ </div>
+ <div class="card" style="margin-top:12px"><div class="card-h"><h3>Portfolio comparison</h3><span class="fcount">${dateLabel()}</span></div>
+  <table class="tbl"><thead><tr><th style="min-width:140px">Property</th><th class="ta-r">Units</th><th class="ta-r">Mo. Rent</th><th class="ta-r">Income</th><th class="ta-r">Expenses</th><th class="ta-r">Net</th></tr></thead>
+  <tbody>${perProp.map(p=>`<tr class="row" style="${p.active?'background:var(--brand-soft)':''}"><td><span class="clickable" data-gotoprop="${p.id}" style="font-weight:600;color:var(--ink)">${esc(p.name)}</span>${p.active?' <span style="font-size:10px;color:var(--brand);font-weight:700">VIEWING</span>':''}<div style="font-size:11.5px;color:var(--muted);margin-top:1px">${esc(p.addr)}</div></td><td class="ta-r num">${p.units}</td><td class="ta-r num">${money0(p.rent)}</td><td class="ta-r"><span class="money pos num">${money(p.i)}</span></td><td class="ta-r"><span class="money neg num">${money(p.e)}</span></td><td class="ta-r"><span class="money num" style="color:${p.net>=0?"var(--brand)":"var(--neg)"}">${money(p.net)}</span></td></tr>`).join("")||`<tr><td colspan="6" class="empty">Add a property</td></tr>`}
+  ${perProp.length>1?`<tr style="background:var(--surface-2);border-top:2px solid var(--border)"><td style="font-weight:700;color:var(--ink)">Portfolio total</td><td class="ta-r num" style="font-weight:600">${perProp.reduce((s,p)=>s+p.units,0)}</td><td class="ta-r num" style="font-weight:600">${money0(perProp.reduce((s,p)=>s+p.rent,0))}</td><td class="ta-r"><span class="money pos num" style="font-weight:800">${money(perProp.reduce((s,p)=>s+p.i,0))}</span></td><td class="ta-r"><span class="money neg num" style="font-weight:800">${money(perProp.reduce((s,p)=>s+p.e,0))}</span></td><td class="ta-r"><span class="money num" style="font-weight:800;color:${perProp.reduce((s,p)=>s+p.net,0)>=0?"var(--brand)":"var(--neg)"}">${money(perProp.reduce((s,p)=>s+p.net,0))}</span></td></tr>`:""}</tbody></table></div>
+ <div class="card" style="margin-top:12px"><div class="card-h"><h3>Recent activity</h3></div>
+  <table class="tbl"><thead><tr><th>Date</th><th>Type</th><th>Property</th><th>Details</th><th class="ta-r">Amount</th><th></th></tr></thead>
+  <tbody>${recent.map(r=>r._type==="exp"?
+   `<tr class="row row-click" data-viewexp="${r.id}"><td class="num">${fmtDate(r.date)}</td><td><span class="badge" style="background:${catColor(r.category)}20"><span class="dot" style="background:${catColor(r.category)}"></span>${esc(r.category)}</span></td><td>${r.propertyId?`<span class="clickable" data-gotoprop="${r.propertyId}" style="font-weight:600;color:var(--ink)">${esc(propName(r.propertyId))}</span>${r.unitId?` <span style="color:var(--muted);font-size:12px">${esc(unitLabel(r.propertyId,r.unitId))}</span>`:""}`:`<span style="color:var(--faint)">—</span>`}</td><td><span class="merch-name">${esc(r.vendor)}</span> <span style="color:var(--muted);font-size:12px">${esc(r.description)}</span></td><td class="ta-r money neg">-${money(r.amount)}</td><td class="ta-r"><button class="icon-btn" data-dup-exp="${r.id}" title="Duplicate">${svg("copy",12)}</button></td></tr>`:
+   `<tr class="row row-click" data-edit-inc="${r.id}"><td class="num">${fmtDate(r.date)}</td><td><span class="tag" ${isDeposit(r)?`style="background:#ede9fe;color:#6d28d9"`:""}>${esc(r.type||"Rent")}</span></td><td><span class="clickable" data-gotoprop="${r.propertyId}" style="font-weight:600;color:var(--ink)">${esc(propName(r.propertyId))}</span> <span style="color:var(--muted);font-size:12px">${esc(unitLabel(r.propertyId,r.unitId))}</span></td><td>${r.tenant?`<span class="clickable" data-viewtenant="${esc(r.tenant)}">${esc(r.tenant)}</span>`:`<span style="color:var(--faint)">—</span>`}</td><td class="ta-r money pos">${money(r.amount)}</td><td class="ta-r"><button class="icon-btn" data-dup-inc="${r.id}" title="Duplicate">${svg("copy",12)}</button></td></tr>`).join("")||`<tr><td colspan="6" class="empty">No activity yet</td></tr>`}</tbody></table></div>`;
+ c.querySelector("[data-resetfilters]")?.addEventListener("click",resetFilters);
+}
+
+function viewExpDetail(c){
+ const e=S.expenses.find(x=>x.id===S.detailExp);
+ if(!e){c.innerHTML=`<div class="card"><div class="empty" style="padding:50px 20px">That expense no longer exists. <span class="clickable" data-nav="expenses">Back to expenses</span></div></div>`;return;}
+ const sameVendor=S.expenses.filter(x=>x.vendor===e.vendor&&x.id!==e.id).sort((a,b)=>b.date.localeCompare(a.date));
+ const vendorTotal=S.expenses.filter(x=>x.vendor===e.vendor).reduce((s,x)=>s+x.amount,0);
+ const row=(label,val)=>`<div style="display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--border)"><span style="font-size:12.5px;color:var(--muted)">${label}</span><span style="font-size:13px;color:var(--text);text-align:right">${val}</span></div>`;
+ c.innerHTML=`
+ <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+  <button class="btn btn-ghost" data-nav="expenses">${svg("back",14)} All expenses</button>
+  <div style="flex:1"></div>
+  <button class="btn btn-ghost" data-dup-exp="${e.id}">${svg("copy",14)} Duplicate</button>
+  <button class="btn btn-ghost" data-edit-exp="${e.id}">${svg("edit",14)} Edit</button>
+  <button class="btn btn-danger" data-del-exp="${e.id}">${svg("trash",14)} Delete</button>
+ </div>
+ <div class="card" style="margin-bottom:12px">
+  <div class="card-pad" style="display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap">
+   <span class="cat-bar" style="background:${catColor(e.category)};width:4px;align-self:stretch;min-height:54px;border-radius:3px"></span>
+   <div style="flex:1;min-width:180px">
+    <div style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:600">${esc(e.category)}</div>
+    <div style="font-family:'Space Grotesk';font-size:22px;font-weight:700;color:var(--ink);margin-top:2px">${esc(e.vendor)}</div>
+    <div style="font-size:13px;color:var(--muted);margin-top:3px">${fmtDate(e.date)}${e.recurring?` · <span style="color:var(--link);font-weight:600">Recurring</span>`:""}</div>
+   </div>
+   <div style="text-align:right"><div class="money neg" style="font-size:26px;font-weight:700">${money(e.amount)}</div><div style="font-size:11px;color:var(--faint);letter-spacing:.06em">USD</div></div>
+  </div>
+ </div>
+ <div class="grid2" style="gap:12px;align-items:start">
+  <div class="card"><div class="card-h"><h3>Details</h3></div><div class="card-pad" style="padding-top:2px">
+   ${row("Category",`<span class="badge" style="background:${catColor(e.category)}20"><span class="dot" style="background:${catColor(e.category)}"></span>${esc(e.category)}</span>`)}
+   ${row("Property",e.propertyId?`<span class="clickable" data-gotoprop="${e.propertyId}" style="font-weight:600;color:var(--ink)">${esc(propName(e.propertyId))}</span>`:'<span style="color:var(--faint)">Unassigned</span>')}
+   ${row("Unit",e.unitId?esc(unitLabel(e.propertyId,e.unitId)):'<span style="color:var(--faint)">Whole property</span>')}
+   ${row("Date",fmtDate(e.date))}
+   ${row("Recurring",e.recurring?"Yes":"No")}
+   <div style="padding:11px 0"><div style="font-size:12.5px;color:var(--muted);margin-bottom:4px">Description</div><div style="font-size:13px;color:var(--text);line-height:1.5">${e.description?esc(e.description):'<span style="color:var(--faint)">None</span>'}</div></div>
+  </div></div>
+  <div class="card"><div class="card-h"><h3>${esc(e.vendor)}</h3><button class="btn-link" data-setfilter='{"vendor":"${esc(e.vendor)}","view":"expenses"}'>View all</button></div>
+   <div class="card-pad" style="padding-bottom:6px"><div style="font-size:12.5px;color:var(--muted)">${sameVendor.length+1} expense${sameVendor.length?"s":""} total · <b style="color:var(--ink)">${money(vendorTotal)}</b></div></div>
+   <table class="tbl"><tbody>${sameVendor.slice(0,6).map(x=>`<tr class="row row-click" data-viewexp="${x.id}"><td class="num">${fmtDate(x.date)}</td><td style="color:var(--muted);font-size:12px">${esc(x.description||x.category)}</td><td class="ta-r money">${money(x.amount)}</td></tr>`).join("")||`<tr><td colspan="3" class="empty">No other expenses from this vendor</td></tr>`}</tbody></table>
+  </div>
+ </div>`;
+}
+
+/* ===== EXPENSES ===== */
+/* ===== BULK ACTIONS (shared across lists) ===== */
+const BULK_MENUS={
+ exp:[["dup","Duplicate","copy"],["cat","Change Category","edit"],["merch","Change Merchant","vendors"],["prop","Change Property","properties"],["del","Delete","trash","danger"]],
+ inc:[["dup","Duplicate","copy"],["itype","Change Type","repeat"],["imethod","Change Method","income"],["del","Delete","trash","danger"]],
+ ven:[["vcat","Change Category","edit"],["del","Delete","trash","danger"]],
+ ten:[["vacate","Mark vacant","moveout"]]
+};
+const BULK_LABELS={exp:"Expenses",inc:"Payments",ven:"Vendors",ten:"Tenants"};
+function bulkBar(kind){
+ if(!_sel.size||_selKind!==kind)return"";
+ return`<span class="crumb">${BULK_LABELS[kind]} › Selected</span><span class="bcount">${_sel.size}</span>
+  <div class="bulk-dd" id="bulkDD"><button class="btn btn-ghost btn-sm" id="bulkToggle">Bulk Actions ${svg("chevron",13)}</button><div id="bulkMenu" style="display:none"></div></div>
+  <button class="btn-link" data-bulk-clear style="margin-left:4px">Clear</button>`;
+}
+function renderBulkMenu(kind){
+ const m=document.getElementById("bulkMenu");if(!m)return;
+ m.className="bulk-menu";
+ if(_bview==="menu"){
+  m.innerHTML=BULK_MENUS[kind].map(([id,label,ic,cls])=>`<button class="bulk-item ${cls||""}" data-ba="${id}">${svg(ic,14)} ${label}</button>`).join("");
+  m.querySelectorAll("[data-ba]").forEach(b=>b.onclick=()=>{
+   const a=b.dataset.ba;
+   if(a==="dup"||a==="del"||a==="vacate"){bulkApply(kind,a);return;}
+   _bview=a;renderBulkMenu(kind);
+  });
+  return;
+ }
+ const pop=(title,control)=>`<div class="bulk-pop"><h4>${title}</h4>${control}<div class="bp-f"><button class="btn-link" id="bp_cancel">Cancel</button><button class="btn" id="bp_save" style="background:#41b336;color:#fff">Save</button></div></div>`;
+ const vendors=[...new Set(S.expenses.map(e=>e.vendor))].sort();
+ const panes={
+  cat:pop("Change Category",`<select class="sel" id="bp_val">${CATEGORIES.map(c=>`<option>${c.name}</option>`).join("")}</select>`),
+  merch:pop("Change Merchant",`<input class="inp" id="bp_val" list="bp_ml" placeholder="Merchant name"><datalist id="bp_ml">${vendors.map(v=>`<option value="${esc(v)}">`).join("")}</datalist>`),
+  prop:pop("Change Property",`<select class="sel" id="bp_val"><option value="">Unassigned</option>${S.properties.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("")}</select>`),
+  itype:pop("Change Type",`<select class="sel" id="bp_val">${["Rent","Security deposit","Move-in fee","Other"].map(t=>`<option>${t}</option>`).join("")}</select>`),
+  imethod:pop("Change Method",`<select class="sel" id="bp_val">${["Zelle","Check","Cash","ACH / Bank","Venmo","Money order","Other"].map(t=>`<option>${t}</option>`).join("")}</select>`),
+  vcat:pop("Change Category",`<select class="sel" id="bp_val">${CATEGORIES.map(c=>`<option>${c.name}</option>`).join("")}</select>`)
+ };
+ const pane=_bview;
+ m.innerHTML=panes[pane]||"";
+ const c=document.getElementById("bp_cancel");if(c)c.onclick=()=>{_bview="menu";renderBulkMenu(kind);};
+ const s=document.getElementById("bp_save");if(s)s.onclick=()=>{const el=document.getElementById("bp_val");const v=(el?el.value:"").trim();if(!v&&pane!=="prop"){alert("Pick a value.");return;}bulkApply(kind,pane,v);};
+}
+function wireBulk(kind){
+ const t=document.getElementById("bulkToggle");if(!t)return;
+ t.onclick=()=>{_bo=!_bo;_bview="menu";const m=document.getElementById("bulkMenu");m.style.display=_bo?"block":"none";if(_bo)renderBulkMenu(kind);};
+}
+function bulkApply(kind,action,value){
+ const ids=_sel;const n=ids.size;
+ if(kind==="exp"){
+  if(action==="dup"){const copies=S.expenses.filter(x=>ids.has(x.id)).map(x=>({...x,id:uid(),date:todayISO()}));S.expenses=[...copies,...S.expenses];}
+  if(action==="cat")S.expenses.forEach(x=>{if(ids.has(x.id))x.category=value;});
+  if(action==="merch")S.expenses.forEach(x=>{if(ids.has(x.id))x.vendor=value;});
+  if(action==="prop")S.expenses.forEach(x=>{if(ids.has(x.id)){x.propertyId=value;x.unitId="";}});
+  if(action==="del"){if(!confirm(`Delete ${n} expense${n!==1?"s":""}? This can’t be undone.`))return;S.expenses=S.expenses.filter(x=>!ids.has(x.id));_sel=new Set();}
+ }
+ if(kind==="inc"){
+  if(action==="dup"){const copies=S.income.filter(x=>ids.has(x.id)).map(x=>({...x,id:uid(),date:todayISO()}));S.income=[...copies,...S.income];}
+  if(action==="itype")S.income.forEach(x=>{if(ids.has(x.id))x.type=value;});
+  if(action==="imethod")S.income.forEach(x=>{if(ids.has(x.id))x.method=value;});
+  if(action==="del"){if(!confirm(`Delete ${n} payment${n!==1?"s":""}? This can’t be undone.`))return;S.income=S.income.filter(x=>!ids.has(x.id));_sel=new Set();}
+ }
+ if(kind==="ven"){
+  if(action==="vcat")S.vendors.forEach(x=>{if(ids.has(x.id))x.category=value;});
+  if(action==="del"){if(!confirm(`Delete ${n} vendor${n!==1?"s":""}? Logged expenses keep their merchant names.`))return;S.vendors=S.vendors.filter(x=>!ids.has(x.id));_sel=new Set();}
+ }
+ if(kind==="ten"&&action==="vacate"){
+  const targets=[...ids].map(k=>k.split(":")).filter(([pid,u2])=>S.leases.some(x=>x.propertyId===pid&&x.unitId===u2)||S.properties.find(p=>p.id===pid)?.units.find(x=>x.id===u2)?.tenant);
+  if(!targets.length){alert("None of the selected units have a tenant to vacate.");return;}
+  if(!confirm(`Mark ${targets.length} unit${targets.length!==1?"s":""} vacant? Tenants move to Previous tenants and can be restored there.`))return;
+  targets.forEach(([pid,u2])=>vacateUnit(pid,u2));
+  _sel=new Set();
+ }
+ _bo=false;_bview="menu";save();render();
+}
+function vacateUnit(pid,uid2){
+ const unit=S.properties.find(p=>p.id===pid)?.units.find(u=>u.id===uid2);
+ const existing=S.leases.filter(x=>x.propertyId===pid&&x.unitId===uid2);
+ existing.forEach(l=>S.leaseHistory.unshift({...l,movedOut:todayISO()}));
+ if(!existing.length&&unit&&unit.tenant)S.leaseHistory.unshift({id:uid(),propertyId:pid,unitId:uid2,tenantName:unit.tenant,leaseStart:"",leaseEnd:"",monthlyRent:unit.rent||0,movedOut:todayISO()});
+ S.leases=S.leases.filter(x=>!(x.propertyId===pid&&x.unitId===uid2));
+ if(unit)unit.tenant="";
+}
+function listHeader(kind,title,searchPlaceholder){
+ const q=_lq[kind]||"";
+ const left=_sel.size&&_selKind===kind
+   ? `<div style="display:flex;align-items:center;gap:10px">${bulkBar(kind)}</div>`
+   : `<h3 style="font-size:16px;font-weight:700;color:var(--ink);margin:0;white-space:nowrap">${esc(title)}</h3>`;
+ return `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+  ${left}
+  <div style="flex:1"></div>
+  <div style="width:min(320px,100%)"><input class="inp" data-lsearch="${kind}" placeholder="${esc(searchPlaceholder)}" value="${esc(q)}"></div>
+ </div>`;
+}
+function wireListSearch(kind){
+ const s=document.querySelector(`[data-lsearch="${kind}"]`);
+ if(!s)return;
+ s.oninput=()=>{clearTimeout(_qT);const v=s.value;_qT=setTimeout(()=>{_lq[kind]=v;render();const n=document.querySelector(`[data-lsearch="${kind}"]`);if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length);}},220);};
+}
+function lqMatch(kind,parts){
+ const q=(_lq[kind]||"").trim().toLowerCase();
+ if(!q)return true;
+ return parts.filter(Boolean).join(" ").toLowerCase().includes(q);
+}
+function expSearchBar(){
+ const f=S.filters;
+ let nonQuery=0;if(f.dateRange!=="thisYear"&&f.dateRange!=="all")nonQuery++;if(f.category)nonQuery++;if(f.vendor)nonQuery++;if(f.propertyId)nonQuery++;if(f.unitId)nonQuery++;if(f.recurring)nonQuery++;
+ return`<div style="margin-bottom:12px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+  ${_sel.size&&_selKind==="exp"?bulkBar("exp"):`<h3 style="font-size:16px;font-weight:700;color:var(--ink);margin:0;white-space:nowrap">${_expTab==="recurring"?"All Recurring Expenses":"All Expenses"}</h3>`}
+  <div style="flex:1"></div>
+  <div style="width:min(340px,100%)"><input class="inp" id="expSearch" placeholder="Search merchant, notes, amount..." value="${esc(f.query)}"></div>
+  <button class="btn btn-ghost" id="fToggle">${svg("filter",14)} Filters${nonQuery?` <span style="background:var(--brand);color:#fff;border-radius:9px;font-size:10.5px;padding:1px 7px;font-weight:700">${nonQuery}</span>`:""}</button>
+  <span class="fcount" id="fcount"></span>
+ </div>
+ <div id="fpanel" style="display:${_fOpen?"block":"none"};border:1px solid var(--border);border-radius:10px;background:var(--surface);margin-top:10px;padding:14px 16px"></div></div>`;
+}
+function renderFPanel(){
+ const el=document.getElementById("fpanel");if(!el||!_fOpen)return;
+ const f=_fd;
+ const vendors=[...new Set(S.expenses.map(e=>e.vendor))].sort();
+ const propUnits=f.propertyId?S.properties.find(p=>p.id===f.propertyId)?.units||[]:[];
+ el.innerHTML=`<div class="frow">
+  <div class="ffield"><label>Category</label><select class="sel" id="qf_category"><option value="">All categories</option>${CATEGORIES.map(c=>`<option ${f.category===c.name?"selected":""}>${c.name}</option>`).join("")}</select></div>
+  <div class="ffield"><label>Merchant</label><select class="sel" id="qf_vendor"><option value="">All merchants</option>${vendors.map(v=>`<option ${f.vendor===v?"selected":""}>${esc(v)}</option>`).join("")}</select></div>
+  <div class="ffield"><label>Date range</label><select class="sel" id="qf_dateRange">${DATE_RANGES.map(([v,l])=>`<option value="${v}" ${f.dateRange===v?"selected":""}>${l}</option>`).join("")}</select></div>
+  ${f.dateRange==="custom"?`<div class="ffield"><label>From</label><input class="inp" type="date" id="qf_dateFrom" value="${f.dateFrom}"></div><div class="ffield"><label>To</label><input class="inp" type="date" id="qf_dateTo" value="${f.dateTo}"></div>`:""}
+  <div class="ffield"><label>Property</label><select class="sel" id="qf_propertyId"><option value="">All properties</option>${S.properties.map(p=>`<option value="${p.id}" ${f.propertyId===p.id?"selected":""}>${esc(p.name)}</option>`).join("")}</select></div>
+  ${f.propertyId&&propUnits.length?`<div class="ffield"><label>Unit</label><select class="sel" id="qf_unitId"><option value="">All units</option>${propUnits.map(u=>`<option value="${u.id}" ${f.unitId===u.id?"selected":""}>${esc(u.label)}</option>`).join("")}</select></div>`:""}
+  <div class="ffield"><label>Recurring</label><select class="sel" id="qf_recurring"><option value="">All expenses</option><option value="yes" ${f.recurring==="yes"?"selected":""}>Recurring only</option><option value="no" ${f.recurring==="no"?"selected":""}>One-time only</option></select></div>
+ </div>
+ <div style="display:flex;align-items:center;gap:10px;margin-top:12px"><button class="btn-link" id="qf_reset">Reset all</button><div style="flex:1"></div><button class="btn-link" id="qf_cancel">Cancel</button><button class="btn" id="qf_apply" style="background:#41b336;color:#fff">Apply</button></div>`;
+ const bind=(id,key,structural)=>{const n=document.getElementById(id);if(n)n.onchange=()=>{_fd[key]=n.value;if(key==="propertyId")_fd.unitId="";if(structural)renderFPanel();};};
+ bind("qf_category","category");bind("qf_vendor","vendor");bind("qf_dateRange","dateRange",true);
+ bind("qf_dateFrom","dateFrom");bind("qf_dateTo","dateTo");bind("qf_propertyId","propertyId",true);
+ bind("qf_unitId","unitId");bind("qf_recurring","recurring");
+ document.getElementById("qf_reset").onclick=()=>{_fd={dateRange:"thisYear",dateFrom:"",dateTo:"",propertyId:"",unitId:"",category:"",vendor:"",query:_fd.query,recurring:"",tenant:S.filters.tenant};renderFPanel();};
+ document.getElementById("qf_cancel").onclick=()=>{_fOpen=false;_fd=null;render();};
+ document.getElementById("qf_apply").onclick=()=>{S.filters={...S.filters,..._fd};_fOpen=false;_fd=null;render();};
+}
+function wireSel(ids,kind){
+ const sa=document.getElementById("selAll");
+ if(sa){
+  const inSel=ids.filter(id=>_sel.has(id)).length;
+  sa.checked=ids.length>0&&inSel===ids.length;
+  sa.indeterminate=inSel>0&&inSel<ids.length;
+  sa.onchange=()=>{_selKind=kind;if(sa.checked)ids.forEach(id=>_sel.add(id));else ids.forEach(id=>_sel.delete(id));render();};
+ }
+ document.querySelectorAll(".rowsel").forEach(cb=>{
+  cb.onchange=()=>{_selKind=kind;if(cb.checked)_sel.add(cb.dataset.selid);else _sel.delete(cb.dataset.selid);render();};
+ });
+}
+function wireExpSearch(){
+ const s=document.getElementById("expSearch");
+ if(s)s.oninput=()=>{clearTimeout(_qT);const v=s.value;_qT=setTimeout(()=>{S.filters.query=v;render();const n=document.getElementById("expSearch");if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length);}},250);};
+ const t=document.getElementById("fToggle");
+ if(t)t.onclick=()=>{_fOpen=!_fOpen;if(_fOpen&&!_fd)_fd={...S.filters};document.getElementById("fpanel").style.display=_fOpen?"block":"none";if(_fOpen)renderFPanel();};
+ if(_fOpen){if(!_fd)_fd={...S.filters};renderFPanel();}
+}
+function qeRow(e){
+ return`<tr class="qe-tr"><td colspan="6"><div class="qe-wrap"><div style="flex:1">
+  <div class="qe-grid">
+   <div class="field" style="margin:0"><label>Merchant</label><input class="inp" id="qe_vendor" value="${esc(e.vendor)}"></div>
+   <div class="field" style="margin:0"><label>Date</label><input class="inp" id="qe_date" type="date" value="${e.date}"></div>
+   <div class="field" style="margin:0"><label>Category</label><select class="sel" id="qe_cat">${CATEGORIES.map(ct=>`<option ${e.category===ct.name?"selected":""}>${ct.name}</option>`).join("")}</select></div>
+   <div class="field" style="margin:0"><label>Amount (USD)</label><input class="inp num" id="qe_amt" type="number" step="0.01" value="${e.amount}"></div>
+  </div>
+  <div class="qe-grid2">
+   <div class="field" style="margin:0"><label>Property</label><select class="sel" id="qe_prop"><option value="">Unassigned</option>${S.properties.map(p=>`<option value="${p.id}" ${e.propertyId===p.id?"selected":""}>${esc(p.name)}</option>`).join("")}</select></div>
+   <div class="field" style="margin:0"><label>Unit</label><select class="sel" id="qe_unit"><option value="">Whole property</option>${unitOpts(e.propertyId,e.unitId)}</select></div>
+   <div class="field" style="margin:0"><label>Notes</label><input class="inp" id="qe_desc" value="${esc(e.description||"")}" placeholder="Optional"></div>
+  </div>
+  <div class="qe-foot" style="justify-content:flex-end"><button type="button" class="btn-link" style="font-size:12.5px" data-qe-adv="${e.id}">Advanced expense settings ›</button></div>
+ </div>
+ <div class="qe-actions">
+  <button class="qe-save" id="qe_save" title="Save">${svg("check",18)}</button>
+  <button class="qe-x" id="qe_cancel" title="Cancel">${svg("x",16)}</button>
+ </div>
+ </div></td></tr>`;
+}
+function qeValues(){
+ return{vendor:$("#qe_vendor").value.trim(),date:$("#qe_date").value||todayISO(),category:$("#qe_cat").value,amount:parseFloat($("#qe_amt").value),propertyId:$("#qe_prop").value,unitId:$("#qe_unit").value,description:$("#qe_desc").value.trim()};
+}
+function wireQe(){
+ if(!_qe||!$("#qe_save"))return;
+ const rec=S.expenses.find(x=>x.id===_qe);
+ if(!rec){_qe=null;return;}
+ $("#qe_prop").onchange=function(){$("#qe_unit").innerHTML='<option value="">Whole property</option>'+unitOpts(this.value,"");};
+ $("#qe_save").onclick=()=>{
+  const v=qeValues();
+  if(!v.vendor||isNaN(v.amount)){alert("Add merchant and amount.");return;}
+  Object.assign(rec,v);
+  _qe=null;save();render();
+ };
+ $("#qe_cancel").onclick=()=>{_qe=null;render();};
+ document.querySelector(".qe-tr").addEventListener("keydown",ev=>{
+  if(ev.key==="Enter"&&ev.target.tagName!=="SELECT"){ev.preventDefault();$("#qe_save").click();}
+  if(ev.key==="Escape"){_qe=null;render();}
+ });
+ $("#qe_vendor").focus();
+}
+function viewExp(c){
+ const base=filterItems(S.expenses,"expense");
+ const all=_expTab==="recurring"?base.filter(e=>e.recurring):base;
+ const sorted=sortItems(all,"expenses");
+ const recCount=base.filter(e=>e.recurring).length;
+ const recent=[...S.expenses].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
+ const total=sorted.reduce((s,e)=>s+e.amount,0);
+
+ c.innerHTML=`
+ ${_expTab==="all"?`<div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">Recently updated</div>
+ <div class="receipt-row">${recent.map(e=>`<div class="receipt" data-viewexp="${e.id}"><div class="topc" style="background:${catColor(e.category)}"></div><div class="rp"><div class="cat"><span class="dot" style="background:${catColor(e.category)}"></span>${esc(e.category)}</div><div class="merch">${esc(e.vendor)}</div><div class="dt">${fmtDate(e.date)}</div><div class="amt">${money(e.amount)}</div></div></div>`).join("")}</div>`:""}
+ <div class="tabs"><button class="tab ${_expTab==="all"?"active":""}" data-etab="all">All Expenses</button><button class="tab ${_expTab==="recurring"?"active":""}" data-etab="recurring">Recurring${recCount?` (${recCount})`:""}</button></div>
+ ${expSearchBar()}
+ <div class="card">
+  <div class="card-h"><h3>${sorted.length} expense${sorted.length!==1?"s":""} · ${money(total)}</h3></div>
+  <table class="tbl"><thead><tr>
+   <th style="width:34px"><input type="checkbox" id="selAll" title="Select all"></th>
+   <th data-sortcol="vendor" data-sortkey="expenses">Merchant / Category ${sortArrow("expenses","vendor")}</th>
+   <th data-sortcol="date" data-sortkey="expenses">Date ${sortArrow("expenses","date")}</th>
+   <th>Property / Notes</th>
+   <th class="ta-r" data-sortcol="amount" data-sortkey="expenses">Amount ${sortArrow("expenses","amount")}</th>
+   <th></th></tr></thead>
+  <tbody>${sorted.map(e=>e.id===_qe?qeRow(e):`<tr class="row row-click" data-viewexp="${e.id}">
+   <td class="selcell"><input type="checkbox" class="rowsel" data-selid="${e.id}" ${_sel.has(e.id)?"checked":""}></td>
+   <td><div class="merch-cell"><span class="cat-bar" style="background:${catColor(e.category)}"></span><div><div class="merch-name">${esc(e.vendor)}</div><div class="merch-cat"><span class="dot" style="background:${catColor(e.category)}"></span><span class="clickable" data-setfilter='{"category":"${e.category}"}'>${esc(e.category)}</span></div></div></div></td>
+   <td><div class="num">${fmtDate(e.date)}</div>${e.recurring?`<div class="recurring">${svg("repeat",10)} Recurring</div>`:""}</td>
+   <td><div><span class="clickable" data-gotoprop="${e.propertyId}" style="color:var(--ink);font-weight:500">${esc(propName(e.propertyId))}${e.unitId?" · "+esc(unitLabel(e.propertyId,e.unitId)):""}</span></div><div style="font-size:12px;color:var(--muted)">${esc(e.description)}</div></td>
+   <td class="ta-r"><span class="money">${money(e.amount)}</span><span class="usd">USD</span></td>
+   <td class="ta-r"><div style="display:flex;gap:5px;justify-content:flex-end"><button class="icon-btn" data-dup-exp="${e.id}" title="Duplicate">${svg("copy",12)}</button><button class="icon-btn" data-qedit="${e.id}" title="Quick edit">${svg("edit",12)}</button><button class="icon-btn" data-del-exp="${e.id}">${svg("trash",12)}</button></div></td>
+  </tr>`).join("")||`<tr><td colspan="6" class="empty">No expenses match your filters</td></tr>`}</tbody></table></div>`;
+ const fc=c.querySelector("#fcount");if(fc)fc.textContent=`${sorted.length} results`;
+ wireExpSearch();wireQe();wireSel(sorted.map(e=>e.id),"exp");wireBulk("exp");
+ c.querySelectorAll("[data-etab]").forEach(b=>b.onclick=()=>{_expTab=b.dataset.etab;_sel=new Set();render();});
+}
+
+/* ===== INCOME ===== */
+function qiTenantOpts(pid,uid2,cur){
+ const roster=unitTenantRoster(pid,uid2).filter(n=>n&&n!=="Tenant"&&n!=="Occupied");
+ if(cur&&!roster.includes(cur))roster.unshift(cur);
+ return roster.map(n=>`<option value="${esc(n)}" ${cur===n?"selected":""}>${esc(n)}</option>`).join("")+`<option value="" ${!cur?"selected":""}>— no tenant —</option>`;
+}
+function qiRow(i){
+ return`<tr class="qe-tr"><td colspan="7"><div class="qe-wrap"><div style="flex:1">
+  <div class="qe-grid">
+   <div class="field" style="margin:0"><label>Property</label><select class="sel" id="qi_prop">${S.properties.map(p=>`<option value="${p.id}" ${i.propertyId===p.id?"selected":""}>${esc(p.name)}</option>`).join("")}</select></div>
+   <div class="field" style="margin:0"><label>Unit</label><select class="sel" id="qi_unit"><option value="">Select</option>${unitOpts(i.propertyId,i.unitId)}</select></div>
+   <div class="field" style="margin:0"><label>Tenant</label><select class="sel" id="qi_tenant">${qiTenantOpts(i.propertyId,i.unitId,i.tenant||"")}</select></div>
+   <div class="field" style="margin:0"><label>Amount (USD)</label><input class="inp num" id="qi_amt" type="number" step="0.01" value="${i.amount}"></div>
+  </div>
+  <div class="qe-grid2" style="grid-template-columns:1fr 1fr 1fr 1.4fr">
+   <div class="field" style="margin:0"><label>Date</label><input class="inp" id="qi_date" type="date" value="${i.date}"></div>
+   <div class="field" style="margin:0"><label>Type</label><select class="sel" id="qi_type">${["Rent","Security deposit","Move-in fee","Other"].map(t=>`<option ${(i.type||"Rent")===t?"selected":""}>${t}</option>`).join("")}</select></div>
+   <div class="field" style="margin:0"><label>Method</label><select class="sel" id="qi_method">${["Zelle","Check","Cash","ACH / Bank","Venmo","Money order","Other"].map(m=>`<option ${(i.method||"Zelle")===m?"selected":""}>${m}</option>`).join("")}</select></div>
+   <div class="field" style="margin:0"><label>Notes</label><input class="inp" id="qi_notes" value="${esc(i.notes||"")}" placeholder="Optional"></div>
+  </div>
+  <div class="qe-foot" style="justify-content:flex-end"><button type="button" class="btn-link" style="font-size:12.5px" data-qi-adv="${i.id}">Advanced payment settings ›</button></div>
+ </div>
+ <div class="qe-actions">
+  <button class="qe-save" id="qi_save" title="Save">${svg("check",18)}</button>
+  <button class="qe-x" id="qi_cancel" title="Cancel">${svg("x",16)}</button>
+ </div>
+ </div></td></tr>`;
+}
+function qiValues(){
+ return{propertyId:$("#qi_prop").value,unitId:$("#qi_unit").value,tenant:$("#qi_tenant").value,amount:parseFloat($("#qi_amt").value),date:$("#qi_date").value||todayISO(),type:$("#qi_type").value,method:$("#qi_method").value,notes:$("#qi_notes").value.trim()};
+}
+function wireQi(){
+ if(!_qi||!$("#qi_save"))return;
+ const rec=S.income.find(x=>x.id===_qi);
+ if(!rec){_qi=null;return;}
+ function refreshTenant(){$("#qi_tenant").innerHTML=qiTenantOpts($("#qi_prop").value,$("#qi_unit").value,$("#qi_tenant").value);}
+ $("#qi_prop").onchange=function(){$("#qi_unit").innerHTML='<option value="">Select</option>'+unitOpts(this.value,"");refreshTenant();};
+ $("#qi_unit").onchange=function(){const name=tenantFor($("#qi_prop").value,this.value);$("#qi_tenant").innerHTML=qiTenantOpts($("#qi_prop").value,this.value,name&&name!=="Owner-occupied"?name:"");};
+ $("#qi_save").onclick=()=>{
+  const v=qiValues();
+  if(!v.propertyId||isNaN(v.amount)){alert("Pick property and amount.");return;}
+  Object.assign(rec,v);
+  _qi=null;save();render();
+ };
+ $("#qi_cancel").onclick=()=>{_qi=null;render();};
+ document.querySelector(".qe-tr").addEventListener("keydown",ev=>{
+  if(ev.key==="Enter"&&ev.target.tagName!=="SELECT"){ev.preventDefault();$("#qi_save").click();}
+  if(ev.key==="Escape"){_qi=null;render();}
+ });
+ $("#qi_amt").focus();
+}
+function viewInc(c){
+ const all=filterItems(S.income,"income").filter(i=>lqMatch("inc",[propName(i.propertyId),unitLabel(i.propertyId,i.unitId),i.tenant,i.type,i.method,String(i.amount),i.notes]));
+ const sorted=sortItems(all,"income");
+ const total=revSum(sorted);
+ const depTotal=sorted.filter(isDeposit).reduce((s,i)=>s+i.amount,0);
+ const tm=todayISO().slice(0,7);
+ const expected=S.properties.reduce((s,p)=>s+propRent(p),0);
+ const collected=revSum(S.income.filter(i=>i.date.slice(0,7)===tm));
+
+ c.innerHTML=`
+ ${filterBar({showCategory:false,showVendor:false,showTenant:true})}
+ <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+  <div class="stat"><span class="accent" style="background:var(--brand)"></span><div class="lab">Collected this month</div><div class="val pos">${money0(collected)}</div></div>
+  <div class="stat"><span class="accent" style="background:#5b6b7a"></span><div class="lab">Expected monthly</div><div class="val">${money0(expected)}</div></div>
+  <div class="stat"><span class="accent" style="background:${collected>=expected?"var(--brand)":"#f0a73e"}"></span><div class="lab">Outstanding</div><div class="val" style="color:${collected>=expected?"var(--brand)":"#c9881f"}">${money0(Math.max(expected-collected,0))}</div></div>
+ </div>
+ ${listHeader("inc","Payments","Search tenant, property, method, amount...")}
+ <div class="card"><div class="card-h"><h3>${sorted.length} payment${sorted.length!==1?"s":""} · ${money(total)}${depTotal>0?` <span style="font-weight:400;font-size:12px;color:var(--muted)">+ ${money(depTotal)} deposits held (not income)</span>`:""}</h3></div>
+  <table class="tbl"><thead><tr>
+   <th style="width:34px"><input type="checkbox" id="selAll" title="Select all"></th>
+   <th data-sortcol="propertyId" data-sortkey="income">Property / Unit</th>
+   <th data-sortcol="tenant" data-sortkey="income">Tenant ${sortArrow("income","tenant")}</th>
+   <th data-sortcol="date" data-sortkey="income">Date ${sortArrow("income","date")}</th>
+   <th>Method</th>
+   <th class="ta-r" data-sortcol="amount" data-sortkey="income">Amount ${sortArrow("income","amount")}</th>
+   <th></th></tr></thead>
+  <tbody>${sorted.map(i=>i.id===_qi?qiRow(i):`<tr class="row row-click" data-edit-inc="${i.id}">
+   <td class="selcell"><input type="checkbox" class="rowsel" data-selid="${i.id}" ${_sel.has(i.id)?"checked":""}></td>
+   <td><div><span class="clickable" data-gotoprop="${i.propertyId}" style="font-weight:600;color:var(--ink)">${esc(propName(i.propertyId))}</span></div><div style="font-size:12px;color:var(--muted)">${esc(unitLabel(i.propertyId,i.unitId)||"—")}</div></td>
+   <td>${i.tenant?`<span class="clickable" data-viewtenant="${esc(i.tenant)}">${esc(i.tenant)}</span>`:"—"}</td><td class="num">${fmtDate(i.date)}</td><td><span class="tag">${esc(i.method)}</span>${i.type&&i.type!=="Rent"?` <span class="tag" style="background:${isDeposit(i)?"#ede9fe":"var(--surface-2)"};color:${isDeposit(i)?"#6d28d9":"var(--muted)"}">${esc(i.type)}</span>`:""}</td>
+   <td class="ta-r"><span class="money pos">${money(i.amount)}</span></td>
+   <td class="ta-r"><div style="display:flex;gap:5px;justify-content:flex-end"><button class="icon-btn" data-dup-inc="${i.id}" title="Duplicate">${svg("copy",12)}</button><button class="icon-btn" data-qiedit="${i.id}" title="Quick edit">${svg("edit",12)}</button><button class="icon-btn" data-del-inc="${i.id}">${svg("trash",12)}</button></div></td></tr>`).join("")||`<tr><td colspan="7" class="empty">No income matches your filters</td></tr>`}</tbody></table></div>`;
+ wireQi();wireSel(sorted.map(i=>i.id),"inc");wireBulk("inc");wireListSearch("inc");
+}
+
+/* ===== PROPERTIES ===== */
+function viewProps(c){
+ c.innerHTML=`<div class="row-grid" style="grid-template-columns:repeat(2,1fr)">${S.properties.map(p=>{
+  const tot=propRent(p);
+  const exC=S.expenses.filter(e=>e.propertyId===p.id).length;
+  return`<div class="prop-card">
+   <div style="display:flex;justify-content:space-between;align-items:flex-start">
+    <div><div class="lf clickable" data-gotoprop="${p.id}" style="font-size:16px;font-weight:700;color:var(--ink)">${esc(p.name)}</div><div style="font-size:12.5px;color:var(--muted);margin-top:1px">${esc(p.address||"No address")}</div></div>
+    <div style="display:flex;gap:5px"><button class="icon-btn" data-edit-prop="${p.id}" title="Edit">${svg("edit",12)}</button><button class="icon-btn" data-del-prop="${p.id}" title="Delete">${svg("trash",12)}</button></div>
+   </div>
+   <div style="margin-top:10px">${p.units.map(u=>`<div class="unit-row"><div><span style="font-weight:600;color:var(--ink)">${esc(u.label)}</span> <span style="color:var(--muted)">· ${esc(tenantFor(p.id,u.id)||"Vacant")}</span></div><div class="num" style="font-weight:600">${money0(u.rent)}/mo</div></div>${(u.addons||[]).map(a=>`<div class="unit-addon-line"><span>&#8627; ${esc(a.label)}</span><span class="num">${money0(a.rent)}/mo</span></div>`).join("")}`).join("")}${(p.addons||[]).map(a=>`<div class="unit-row"><div><span style="font-weight:600;color:var(--ink)">${esc(a.label)}</span> <span style="color:var(--muted)">· building</span></div><div class="num" style="font-weight:600">${money0(a.rent)}/mo</div></div>`).join("")}</div>
+   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+    <button class="btn btn-ghost btn-sm" data-gotoprop="${p.id}">${svg("dashboard",13)} View details</button>
+    <span class="num pos" style="font-weight:700">${money0(tot)}/mo</span></div>
+  </div>`;}).join("")||`<div class="card empty" style="grid-column:1/-1">No properties yet.</div>`}</div>`;
+}
+
+/* ===== PROPERTY DETAIL ===== */
+function viewPropDetail(c){
+ const p=S.properties.find(x=>x.id===S.detailProp);
+ if(!p){S.view="properties";render();return;}
+ const saved=S.filters.propertyId;S.filters.propertyId=p.id;
+ const ex=filterItems(S.expenses,"expense").sort((a,b)=>b.date.localeCompare(a.date));
+ const inc=filterItems(S.income,"income").sort((a,b)=>b.date.localeCompare(a.date));
+ S.filters.propertyId=saved;
+ const tEx=ex.reduce((s,e)=>s+e.amount,0),tIn=revSum(inc),net=tIn-tEx;
+ const tot=propRent(p);
+
+ c.innerHTML=`
+ ${filterBar({lockProp:p.id,showVendor:true})}
+ <div class="detail-header">
+  <div><div class="lf" style="font-size:20px;font-weight:700;color:var(--ink)">${esc(p.name)}</div><div style="color:var(--muted);font-size:13px;margin-top:2px">${esc(p.address)} · ${p.units.length} units · ${money0(tot)}/mo potential</div></div>
+  <div style="display:flex;gap:6px"><button class="btn btn-ghost btn-sm" data-edit-prop="${p.id}">${svg("edit",13)} Edit</button><button class="btn btn-primary btn-sm" data-open="expense" data-prefill="${p.id}">${svg("plus",13)} Expense</button></div>
+ </div>
+ <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+  <div class="stat"><span class="accent" style="background:var(--brand)"></span><div class="lab">Income</div><div class="val pos">${money0(tIn)}</div></div>
+  <div class="stat"><span class="accent" style="background:var(--neg)"></span><div class="lab">Expenses</div><div class="val neg">${money0(tEx)}</div></div>
+  <div class="stat"><span class="accent" style="background:${net>=0?"var(--brand)":"var(--neg)"}"></span><div class="lab">Net</div><div class="val" style="color:${net>=0?"var(--brand)":"var(--neg)"}">${money0(net)}</div></div>
+ </div>
+ <div class="card" style="margin-bottom:12px"><div class="card-h"><h3>Units</h3></div>
+  <table class="tbl"><thead><tr><th>Unit</th><th>Tenant</th><th class="ta-r">Monthly rent</th></tr></thead>
+  <tbody>${p.units.map(u=>`<tr class="row"><td style="font-weight:600;color:var(--ink)">${esc(u.label)}</td><td>${esc(tenantFor(p.id,u.id)||"Vacant")}</td><td class="ta-r money">${money0(u.rent)}/mo</td></tr>${(u.addons||[]).map(a=>`<tr class="row"><td style="padding-left:22px;color:var(--muted)">&#8627; ${esc(a.label)}</td><td style="color:var(--muted)">add-on</td><td class="ta-r money">${money0(a.rent)}/mo</td></tr>`).join("")}`).join("")}${(p.addons||[]).map(a=>`<tr class="row"><td style="font-weight:600;color:var(--ink)">${esc(a.label)}</td><td style="color:var(--muted)">building add-on</td><td class="ta-r money">${money0(a.rent)}/mo</td></tr>`).join("")}</tbody></table></div>
+ <div class="row-grid" style="grid-template-columns:1fr 1fr">
+  <div class="card"><div class="card-h"><h3>Recent expenses</h3><button class="btn-link" data-setfilter='{"propertyId":"${p.id}","view":"expenses"}'>View all</button></div>
+   <table class="tbl"><thead><tr><th>Date</th><th>Vendor</th><th>Category</th><th class="ta-r">Amount</th><th></th></tr></thead>
+   <tbody>${ex.slice(0,8).map(e=>`<tr class="row row-click" data-viewexp="${e.id}"><td class="num">${fmtDate(e.date)}</td><td style="font-weight:600;color:var(--ink)">${esc(e.vendor)}</td><td><span class="dot" style="background:${catColor(e.category)};margin-right:4px"></span>${esc(e.category)}</td><td class="ta-r money">${money(e.amount)}</td><td class="ta-r"><button class="icon-btn" data-dup-exp="${e.id}" title="Duplicate">${svg("copy",12)}</button></td></tr>`).join("")||`<tr><td colspan="5" class="empty">No expenses</td></tr>`}</tbody></table></div>
+  <div class="card"><div class="card-h"><h3>Recent income</h3><button class="btn-link" data-setfilter='{"propertyId":"${p.id}","view":"income"}'>View all</button></div>
+   <table class="tbl"><thead><tr><th>Date</th><th>Unit</th><th>Tenant</th><th class="ta-r">Amount</th><th></th></tr></thead>
+   <tbody>${inc.slice(0,8).map(i=>`<tr class="row row-click" data-edit-inc="${i.id}"><td class="num">${fmtDate(i.date)}</td><td>${esc(unitLabel(p.id,i.unitId))}</td><td>${i.tenant?`<span class="clickable" data-viewtenant="${esc(i.tenant)}">${esc(i.tenant)}</span>`:"—"}</td><td class="ta-r money pos">${money(i.amount)}</td><td class="ta-r"><button class="icon-btn" data-dup-inc="${i.id}" title="Duplicate">${svg("copy",12)}</button></td></tr>`).join("")||`<tr><td colspan="5" class="empty">No income</td></tr>`}</tbody></table></div>
+ </div>`;
+}
+
+/* ===== ALERTS ===== */
+function getAlerts(){
+ const today=todayISO(),alerts=[];
+ const d30=new Date();d30.setDate(d30.getDate()+30);const in30=d30.toISOString().slice(0,10);
+ const d60=new Date();d60.setDate(d60.getDate()+60);const in60=d60.toISOString().slice(0,10);
+ const d90=new Date();d90.setDate(d90.getDate()+90);const in90=d90.toISOString().slice(0,10);
+ const tm=today.slice(0,7);const dd=new Date().getDate();
+ S.leases.forEach(l=>{
+  if(l.leaseEnd){
+   if(l.leaseEnd<today)alerts.push({type:"expired",level:"error",msg:`${esc(l.tenantName||"Tenant")} at ${esc(propName(l.propertyId))} ${esc(unitLabel(l.propertyId,l.unitId))} — lease expired ${fmtDate(l.leaseEnd)}`,lid:l.id,key:`exp:${l.id}:${l.leaseEnd}`});
+   else if(l.leaseEnd<=in30)alerts.push({type:"30 days",level:"error",msg:`${esc(l.tenantName||"Tenant")} at ${esc(propName(l.propertyId))} ${esc(unitLabel(l.propertyId,l.unitId))} — lease ends ${fmtDate(l.leaseEnd)}`,lid:l.id,key:`d30:${l.id}:${l.leaseEnd}`});
+   else if(l.leaseEnd<=in60)alerts.push({type:"60 days",level:"warn",msg:`${esc(l.tenantName||"Tenant")} at ${esc(propName(l.propertyId))} ${esc(unitLabel(l.propertyId,l.unitId))} — lease ends ${fmtDate(l.leaseEnd)}`,lid:l.id,key:`d60:${l.id}:${l.leaseEnd}`});
+   else if(l.leaseEnd<=in90)alerts.push({type:"90 days",level:"info",msg:`${esc(l.tenantName||"Tenant")} at ${esc(propName(l.propertyId))} ${esc(unitLabel(l.propertyId,l.unitId))} — lease ends ${fmtDate(l.leaseEnd)}`,lid:l.id,key:`d90:${l.id}:${l.leaseEnd}`});
+  }
+  if(l.insExpiry){
+   if(l.insExpiry<today)alerts.push({type:"insurance",level:"error",msg:`${esc(l.tenantName||"Tenant")} at ${esc(propName(l.propertyId))} ${esc(unitLabel(l.propertyId,l.unitId))} — renters insurance expired ${fmtDate(l.insExpiry)}${l.insCarrier?` (${esc(l.insCarrier)})`:""}`,lid:l.id,key:`ins:${l.id}:${l.insExpiry}`});
+   else if(l.insExpiry<=in30)alerts.push({type:"insurance",level:"warn",msg:`${esc(l.tenantName||"Tenant")} at ${esc(propName(l.propertyId))} ${esc(unitLabel(l.propertyId,l.unitId))} — renters insurance expires ${fmtDate(l.insExpiry)}${l.insCarrier?` (${esc(l.insCarrier)})`:""}`,lid:l.id,key:`ins30:${l.id}:${l.insExpiry}`});
+  }
+  const ri=rentInfo(l);
+  if(ri&&ri.state==="late"){
+   const feeTxt=ri.fee>0?`Late fee per Chicago RLTO: ${money(ri.fee)}${ri.waived>0?` (${money(ri.waived)} waived)`:""}`:(ri.waived>0?`Late fee waived (${money(ri.waived)})`:"");
+   alerts.push({type:"late rent",level:"error",msg:`${esc(l.tenantName||"Tenant")} at ${esc(propName(l.propertyId))} ${esc(unitLabel(l.propertyId,l.unitId))} — ${MONTHS[parseInt(tm.slice(5,7),10)-1]} rent ${ri.daysPast} days past due. ${feeTxt}`,lid:l.id,key:`late:${l.id}:${tm}`});
+  }
+ });
+ [...S.leases,...S.leaseHistory].forEach(rec=>{
+  if(!(rec.securityDeposit>0))return;
+  depositTasksFor(rec).forEach(t=>{
+   if(t.done||t.due>=today)return;
+   if(t.id==="stmt")return; /* only required if withholding — flagged in the modal, not the bell */
+   alerts.push({type:"deposit",level:"warn",msg:`${esc(rec.tenantName||"Tenant")} at ${esc(propName(rec.propertyId))} ${esc(unitLabel(rec.propertyId,rec.unitId))} — deposit task overdue: ${t.label} (due ${fmtDate(t.due)})`,key:`dep:${rec.id}:${t.id}:${t.due}`,depId:rec.id});
+  });
+ });
+ return alerts;
+}
+function activeAlerts(){const d=S.dismissed||[];return getAlerts().filter(a=>!d.includes(a.key));}
+
+function renderBell(){
+ const btn=document.getElementById("bellBtn"),badge=document.getElementById("bellCount"),panel=document.getElementById("bellPanel");
+ if(!btn||!badge||!panel)return;
+ const al=activeAlerts();
+ badge.textContent=al.length>9?"9+":String(al.length);
+ badge.style.display=al.length?"flex":"none";
+ btn.classList.toggle("has",al.length>0);
+ if(panel.style.display==="none")return;
+ panel.innerHTML=`<div class="bp-h"><span>Notifications${al.length?` (${al.length})`:""}</span>${al.length?`<button class="btn-link" style="font-size:11.5px" data-bell-all>Dismiss all</button>`:""}</div>
+  <div class="bp-list">${al.length?al.map(a=>`<div class="bp-item">
+   <span class="bp-dot ${a.level==="warn"?"warn":a.level==="info"?"info":""}"></span>
+   <div class="bp-body"><div class="bp-type">${a.type}</div><div class="bp-msg">${a.msg}</div>${a.depId?`<button class="btn-link" style="font-size:11.5px;margin-top:3px" data-bell-dep="${a.depId}">Open checklist</button>`:(a.lid?`<button class="btn-link" style="font-size:11.5px;margin-top:3px" data-bell-view="${a.lid}">View lease</button>`:"")}</div>
+   <button class="bp-x" data-bell-x="${esc(a.key)}" title="Dismiss">${svg("x",13)}</button>
+  </div>`).join(""):`<div class="bp-empty">Nothing needs your attention</div>`}</div>`;
+}
+function toggleBell(force){
+ const panel=document.getElementById("bellPanel");if(!panel)return;
+ const open=force!=null?force:panel.style.display==="none";
+ panel.style.display=open?"block":"none";
+ if(open)renderBell();
+}
+function dismissAlert(key){
+ S.dismissed=[...new Set([...(S.dismissed||[]),key])];
+ const live=new Set(getAlerts().map(a=>a.key));
+ S.dismissed=S.dismissed.filter(k=>live.has(k));
+ save();renderBell();
+}
+function leaseStatus(l){
+ if(!l)return{cls:"vacant",label:"No lease"};
+ const today=todayISO();
+ if(!l.leaseEnd)return{cls:"mtm",label:"Month-to-month"};
+ if(l.leaseEnd<today)return{cls:"expired",label:"Expired"};
+ const d30=new Date();d30.setDate(d30.getDate()+30);
+ if(l.leaseEnd<=d30.toISOString().slice(0,10))return{cls:"expiring",label:"Expiring soon"};
+ return{cls:"active",label:"Active"};
+}
+/* Chicago RLTO late fee: $10 on the first $500 of monthly rent,
+   plus 5% of the portion above $500. Rent is treated as late once
+   more than GRACE_DAYS past the due day. */
+const GRACE_DAYS=5;
+function chicagoLateFee(rent){
+ if(!rent||rent<=0)return 0;
+ return Math.round((10+Math.max(0,rent-500)*0.05)*100)/100;
+}
+function rentInfo(l){
+ if(!l)return null;
+ const today=todayISO(),tm=today.slice(0,7);
+ const paid=S.income.some(i=>i.propertyId===l.propertyId&&i.unitId===l.unitId&&i.date.startsWith(tm)&&(!i.type||i.type==="Rent"));
+ const dueDay=l.rentDueDay||1;
+ const rent=l.monthlyRent||0;
+ /* The date the fee kicks in: due day + grace. Due the 1st -> late on the 6th. */
+ const lateDate=tm+"-"+String(Math.min(dueDay+GRACE_DAYS,28)).padStart(2,"0");
+ if(paid)return{state:"paid",daysPast:0,fee:0,baseFee:0,waived:0,rent};
+ /* A lease that ended before the fee date never becomes late for this month. */
+ if(l.leaseEnd&&l.leaseEnd<lateDate)return{state:"ended",daysPast:0,fee:0,baseFee:0,waived:0,rent};
+ const daysPast=new Date().getDate()-dueDay;
+ if(daysPast<=0)return{state:"due",daysPast:0,fee:0,baseFee:0,waived:0,rent};
+ if(daysPast<GRACE_DAYS)return{state:"grace",daysPast,fee:0,baseFee:0,waived:0,rent,graceLeft:GRACE_DAYS-daysPast};
+ const baseFee=chicagoLateFee(rent);
+ const waived=Math.min(baseFee,(S.feeWaivers||{})[l.id+":"+tm]||0);
+ return{state:"late",daysPast,fee:Math.round((baseFee-waived)*100)/100,baseFee,waived,rent,month:tm};
+}
+/* Security deposits are held funds, not revenue. Everything that reports
+   income filters through revOnly() so deposits never inflate the numbers. */
+const isDeposit=i=>i.type==="Security deposit";
+const revOnly=items=>items.filter(i=>!isDeposit(i));
+const revSum=items=>revOnly(items).reduce((s,i)=>s+i.amount,0);
+function rentStatus(l){
+ const r=rentInfo(l);
+ if(!r)return{cls:"vacant",label:"—"};
+ if(r.state==="paid")return{cls:"paid",label:"Paid"};
+ if(r.state==="ended")return{cls:"vacant",label:"—"};
+ if(r.state==="due")return{cls:"active",label:"Due"};
+ if(r.state==="grace")return{cls:"active",label:`Grace · ${r.graceLeft}d left`};
+ if(r.waived>0&&r.fee===0)return{cls:"late",label:`Late ${r.daysPast}d · waived`};
+ return{cls:"late",label:`Late ${r.daysPast}d · +${money(r.fee)}`};
+}
+function downloadDoc(l){
+ if(!l.docData)return;
+ try{const b=atob(l.docData);const a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);dlBlob(l.docName||"lease.pdf",new Blob([a],{type:"application/pdf"}));}catch(e){alert("Could not download document.");}
+}
+
+/* Shared modal-footer Duplicate: clones an existing record with a fresh id and
+   today's date, saves it, and reopens the same modal on the copy for tweaks. */
+function modalDupBtn(data){return data?.id?`<button type="button" class="btn btn-ghost btn-sm" data-modal-dup>${svg("copy",13)} Duplicate</button>`:"";}
+function wireModalDup(data,list,setList,reopen){
+ const b=document.querySelector("[data-modal-dup]");if(!b||!data?.id)return;
+ /* Opens a prefilled template; nothing is written until the user hits Save. */
+ b.onclick=()=>{const tpl={...data,date:todayISO()};delete tpl.id;closeModal();reopen(tpl);};
+}
+
+/* ===== SECURITY DEPOSIT CHECKLIST (Chicago RLTO 5-12-080) =====
+   Due dates are computed from the lease: receipt/account/disclosure at collection,
+   interest within 30 days after each 12-month period (when held >6 months),
+   itemized statement within 30 days of vacating, return within 45 days. */
+function addDays(iso,n){const d=new Date(iso+"T12:00:00");d.setDate(d.getDate()+n);return d.toISOString().slice(0,10);}
+function depositTasksFor(rec){
+ const start=rec.leaseStart||todayISO();
+ const out=rec.movedOut||"";
+ const tasks=[
+  {id:"receipt",label:"Written receipt given to tenant (amount, date, unit, signature)",due:start},
+  {id:"account",label:"Deposited in a separate federally insured, interest-bearing Illinois account",due:start},
+  {id:"disclose",label:"Bank name & address disclosed to tenant in writing",due:start},
+ ];
+ const end=out||todayISO();
+ let yr=1;
+ while(true){
+  const anniversary=addDays(start,yr*365);
+  if(anniversary>end)break;
+  tasks.push({id:"int:"+yr,label:`Annual interest paid to tenant — year ${yr}`,due:addDays(anniversary,30)});
+  yr++;
+  if(yr>50)break;
+ }
+ if(out){
+  tasks.push({id:"stmt",label:"Itemized damage statement sent (only if withholding any amount)",due:addDays(out,30)});
+  tasks.push({id:"return",label:"Deposit + accrued interest returned to tenant",due:addDays(out,45)});
+ }
+ const saved=rec.depositTasks||[];
+ return tasks.map(t=>{const s=saved.find(x=>x.id===t.id);return{...t,done:!!s?.done,doneDate:s?.doneDate||""};});
+}
+function findDepositRec(id){
+ let rec=S.leases.find(x=>x.id===id);if(rec)return{rec,hist:false};
+ rec=S.leaseHistory.find(x=>x.id===id);if(rec)return{rec,hist:true};
+ return null;
+}
+function openDeposit(id){
+ const found=findDepositRec(id);if(!found)return;
+ const {rec,hist}=found;
+ const amount=rec.securityDeposit||0;
+ const tasks=depositTasksFor(rec);
+ const today=todayISO();
+ const doneCt=tasks.filter(t=>t.done).length;
+ showModal(`<div class="modal"><div class="modal-h"><h2>Security deposit</h2><button class="icon-btn" data-close>${svg("x",14)}</button></div>
+  <div class="modal-b">
+   <div style="font-size:13px;color:var(--text);line-height:1.5">${esc(rec.tenantName||"Tenant")} · ${esc(propName(rec.propertyId))} ${esc(unitLabel(rec.propertyId,rec.unitId))} · holding <b>${money(amount)}</b>${hist?` · moved out ${fmtDate(rec.movedOut)}`:""}</div>
+   <div style="font-size:11.5px;color:var(--muted)">${doneCt} of ${tasks.length} complete. Chicago RLTO penalty for mishandling: two times the deposit plus attorney fees.</div>
+   <div style="display:flex;flex-direction:column;gap:2px">${tasks.map(t=>{
+    const overdue=!t.done&&t.due<today;
+    return`<label class="dep-task ${t.done?"done":""}" style="display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:8px;cursor:pointer;border:1px solid ${overdue?"var(--neg)":"transparent"};background:${overdue?"var(--neg-soft,#fef2f2)":"transparent"}">
+     <input type="checkbox" data-dep-task="${t.id}" ${t.done?"checked":""} style="margin-top:2px">
+     <span style="flex:1"><span style="font-size:13px;color:var(--text);${t.done?"text-decoration:line-through;color:var(--muted);":""}">${t.label}</span><br>
+     <span style="font-size:11px;color:${overdue?"var(--neg)":"var(--muted)"};font-weight:${overdue?"700":"400"}">${t.done?`Done ${fmtDate(t.doneDate)}`:(overdue?`Overdue — was due ${fmtDate(t.due)}`:`Due ${fmtDate(t.due)}`)}</span></span>
+    </label>`;}).join("")}</div>
+  </div><div class="modal-f"><span style="font-size:11px;color:var(--faint)">Interest rate set annually by the City Comptroller</span><button class="btn btn-primary" data-close>${svg("check",14)} Done</button></div></div>`);
+ document.querySelectorAll("[data-dep-task]").forEach(cb=>{
+  cb.onchange=()=>{
+   const t=depositTasksFor(rec).find(x=>x.id===cb.dataset.depTask);
+   const saved=(rec.depositTasks||[]).filter(x=>x.id!==cb.dataset.depTask);
+   if(cb.checked)saved.push({id:cb.dataset.depTask,done:true,doneDate:todayISO()});
+   rec.depositTasks=saved;
+   save();closeModal();openDeposit(id);renderBell();
+  };
+ });
+}
+
+function openWaiveFee(leaseId){
+ const l=S.leases.find(x=>x.id===leaseId);if(!l)return;
+ const ri=rentInfo(l);
+ if(!ri||ri.state!=="late"||!ri.baseFee){alert("No late fee is currently owed on this unit.");return;}
+ const tm=ri.month,key=l.id+":"+tm;
+ const monthName=MONTHS[parseInt(tm.slice(5,7),10)-1];
+ showModal(`<div class="modal"><div class="modal-h"><h2>Waive late fee</h2><button class="icon-btn" data-close>${svg("x",14)}</button></div>
+  <div class="modal-b">
+   <div style="font-size:13px;color:var(--text);line-height:1.5">${esc(l.tenantName||"Tenant")} · ${esc(propName(l.propertyId))} ${esc(unitLabel(l.propertyId,l.unitId))} · ${monthName} rent, ${ri.daysPast} days past due.</div>
+   <div class="card" style="box-shadow:none"><div class="card-pad" style="display:flex;flex-direction:column;gap:6px;font-size:13px">
+    <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Fee per Chicago RLTO</span><b>${money(ri.baseFee)}</b></div>
+    <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Currently waived</span><b>${money(ri.waived)}</b></div>
+    <div style="display:flex;justify-content:space-between;border-top:1px solid var(--border);padding-top:6px"><span style="color:var(--muted)">Owed</span><b class="neg">${money(ri.fee)}</b></div>
+   </div></div>
+   <div class="field"><label>Amount to waive</label><input class="inp num" id="w_amt" type="number" step="0.01" min="0" max="${ri.baseFee}" value="${ri.waived||""}" placeholder="0.00">
+    <div style="margin-top:6px;display:flex;gap:10px"><button type="button" class="btn-link" style="font-size:12px" id="w_full">Waive full fee (${money(ri.baseFee)})</button>${ri.waived>0?`<button type="button" class="btn-link" style="font-size:12px;color:var(--neg)" id="w_none">Remove waiver</button>`:""}</div>
+   </div>
+  </div><div class="modal-f"><button class="btn-link" data-close>Cancel</button><button class="btn btn-primary" id="w_save">${svg("check",14)} Save</button></div></div>`);
+ $("#w_full").onclick=()=>{$("#w_amt").value=ri.baseFee.toFixed(2);};
+ const wn=$("#w_none");if(wn)wn.onclick=()=>{delete S.feeWaivers[key];save();closeModal();render();};
+ $("#w_save").onclick=()=>{
+  const v=Math.round((parseFloat($("#w_amt").value)||0)*100)/100;
+  if(v<0||v>ri.baseFee){alert("Enter an amount between 0 and "+money(ri.baseFee)+".");return;}
+  if(v===0)delete S.feeWaivers[key];else S.feeWaivers[key]=v;
+  save();closeModal();render();
+ };
+}
+
+function openPastTenant(data){
+ const ed=data||{tenantName:"",propertyId:S.properties[0]?.id||"",unitId:"",leaseStart:"",leaseEnd:"",monthlyRent:"",movedOut:todayISO(),notes:""};
+ const propOpts=S.properties.map(p=>`<option value="${p.id}" ${ed.propertyId===p.id?"selected":""}>${esc(p.name)}</option>`).join("");
+ showModal(`<div class="modal"><div class="modal-h"><h2>${data?.id?"Edit past tenant":"Add past tenant"}</h2><button class="icon-btn" data-close>${svg("x",14)}</button></div>
+  <div class="modal-b">
+   <div class="grid2"><div class="field"><label>Property</label><select class="sel" id="h_prop">${propOpts}</select></div><div class="field"><label>Unit</label><select class="sel" id="h_unit"><option value="">Select</option>${unitOpts(ed.propertyId,ed.unitId)}</select></div></div>
+   <div class="field"><label>Tenant name</label><input class="inp" id="h_name" value="${esc(ed.tenantName)}" placeholder="Name"></div>
+   <div class="grid2"><div class="field"><label>Lease start</label><input class="inp" id="h_start" type="date" value="${ed.leaseStart||""}"></div><div class="field"><label>Lease end</label><input class="inp" id="h_end" type="date" value="${ed.leaseEnd||""}"></div></div>
+   <div class="grid2"><div class="field"><label>Monthly rent</label><input class="inp num" id="h_rent" type="number" step="0.01" value="${ed.monthlyRent||""}" placeholder="0.00"></div><div class="field"><label>Moved out</label><input class="inp" id="h_out" type="date" value="${ed.movedOut||todayISO()}"></div></div>
+   <div class="field"><label>Notes</label><textarea class="txa" id="h_notes" placeholder="Optional">${esc(ed.notes||"")}</textarea></div>
+  </div><div class="modal-f"><button class="btn-link" data-close>Cancel</button><div style="display:flex;gap:8px">${modalDupBtn(data)}<button class="btn btn-primary" id="h_save">${svg("check",14)} Save</button></div></div></div>`);
+ if(data?.id){const b=document.querySelector("[data-modal-dup]");if(b)b.onclick=()=>{const tpl={...data};delete tpl.id;closeModal();openPastTenant(tpl);};}
+ $("#h_prop").onchange=function(){$("#h_unit").innerHTML='<option value="">Select</option>'+unitOpts(this.value,"");};
+ $("#h_save").onclick=()=>{
+  const n=$("#h_name").value.trim();if(!n)return alert("Add the tenant's name.");
+  const obj={id:data?.id||uid(),propertyId:$("#h_prop").value,unitId:$("#h_unit").value,tenantName:n,leaseStart:$("#h_start").value,leaseEnd:$("#h_end").value,monthlyRent:parseFloat($("#h_rent").value)||0,movedOut:$("#h_out").value||todayISO(),notes:$("#h_notes").value.trim()};
+  S.leaseHistory=data?.id?S.leaseHistory.map(x=>x.id===obj.id?obj:x):[obj,...S.leaseHistory];
+  save();closeModal();render();
+ };
+}
+
+function prevTenantsHtml(){
+ const hist=[...S.leaseHistory].sort((a,b)=>(b.movedOut||"").localeCompare(a.movedOut||""));
+ return `<details class="card prev-tenants" style="margin-top:14px"><summary style="cursor:pointer;padding:14px 16px;font-weight:600;color:var(--ink);list-style:none;display:flex;align-items:center;gap:8px">Previous tenants <span style="font-weight:400;color:var(--muted)">(${hist.length})</span><span class="chev" style="margin-left:auto;display:flex;transition:transform .18s ease">${svg("chevron",15)}</span></summary>
+  <div style="display:flex;justify-content:flex-end;padding:0 16px 10px"><button class="btn btn-ghost btn-sm" data-open="past">${svg("plus",13)} Add past tenant</button></div>
+  <table class="tbl"><thead><tr><th>Property</th><th>Unit</th><th>Tenant</th><th>Lease term</th><th class="ta-r">Rent</th><th>Moved out</th><th></th></tr></thead>
+  <tbody>${hist.map(l=>`<tr class="row">
+   <td><span class="clickable" data-gotoprop="${l.propertyId}" style="font-weight:600;color:var(--ink)">${esc(propName(l.propertyId))}</span></td>
+   <td>${esc(unitLabel(l.propertyId,l.unitId)||"—")}</td>
+   <td>${l.tenantName?`<span class="clickable" data-viewtenant="${esc(l.tenantName)}" style="font-weight:600;color:var(--ink)">${esc(l.tenantName)}</span>`:"—"}</td>
+   <td class="num">${l.leaseStart?fmtDate(l.leaseStart)+" – "+(l.leaseEnd?fmtDate(l.leaseEnd):"M2M"):"—"}</td>
+   <td class="ta-r money num">${money(l.monthlyRent||0)}</td>
+   <td class="num">${fmtDate(l.movedOut)}</td>
+   <td class="ta-r"><div style="display:flex;gap:5px;justify-content:flex-end">${l.securityDeposit>0?`<button class="icon-btn" data-deposit="${l.id}" title="Security deposit checklist" style="color:#6d28d9">$</button>`:""}<button class="icon-btn" data-restore="${l.id}" title="Restore as active tenant" style="color:var(--brand)">${svg("back",12)}</button><button class="icon-btn" data-edit-hist="${l.id}">${svg("edit",12)}</button><button class="icon-btn" data-del-hist="${l.id}">${svg("trash",12)}</button></div></td>
+  </tr>`).join("")||`<tr><td colspan="7" class="empty">No previous tenants recorded yet</td></tr>`}</tbody></table></details>`;
+}
+
+function viewTenantDetail(c){
+ const name=S.detailTenant;
+ const leases=S.leases.filter(l=>l.tenantName===name);
+ const hist=S.leaseHistory.filter(x=>x.tenantName===name).sort((a,b)=>(b.movedOut||"").localeCompare(a.movedOut||""));
+ const pays=S.income.filter(i=>i.tenant===name).sort((a,b)=>b.date.localeCompare(a.date));
+ if(!name||(!leases.length&&!hist.length&&!pays.length)){
+  c.innerHTML=`<div class="card"><div class="empty" style="padding:50px 20px">No records for that tenant. <span class="clickable" data-nav="tenants">Back to Tenant Portal</span></div></div>`;return;
+ }
+ const collected=revSum(pays);
+ const depositsHeld=leases.reduce((s,l)=>s+(l.securityDeposit||0),0);
+ const lastPay=pays.find(i=>!isDeposit(i));
+ const leaseCard=(l,archived)=>{
+  const ls=archived?null:leaseStatus(l),rs=archived?null:rentStatus(l);
+  const rows=[
+   ["Property",`<span class="clickable" data-gotoprop="${l.propertyId}" style="font-weight:600;color:var(--ink)">${esc(propName(l.propertyId))}</span> · ${esc(unitLabel(l.propertyId,l.unitId)||"—")}`],
+   ["Monthly rent",money(l.monthlyRent||0)],
+   ["Term",`${l.leaseStart?fmtDate(l.leaseStart):"—"} – ${l.leaseEnd?fmtDate(l.leaseEnd):"Month-to-month"}${archived&&l.movedOut?` · moved out ${fmtDate(l.movedOut)}`:""}`],
+   ["Rent due","Day "+(l.rentDueDay||1)],
+   ...(l.securityDeposit?[["Security deposit",`${money(l.securityDeposit)} <button class="btn-link" style="font-size:12px" data-deposit="${l.id}">Checklist</button>`]]:[]),
+   ...((l.insCarrier||l.insExpiry)?[["Renters insurance",`${esc(l.insCarrier||"On file")}${l.insPolicy?` · ${esc(l.insPolicy)}`:""}${l.insExpiry?` · <span style="${l.insExpiry<todayISO()?"color:var(--neg);font-weight:600":"color:var(--text)"}">${l.insExpiry<todayISO()?"expired":"expires"} ${fmtDate(l.insExpiry)}</span>`:""}`]]:[]),
+   ...(l.tenantEmail?[["Email",`<a class="btn-link" href="mailto:${esc(l.tenantEmail)}">${esc(l.tenantEmail)}</a>`]]:[]),
+   ...(l.tenantPhone?[["Phone",`<a class="btn-link" href="tel:${esc(l.tenantPhone)}">${esc(l.tenantPhone)}</a>`]]:[]),
+   ...(l.driveLink?[["Lease document",`<a class="btn-link" href="${esc(l.driveLink)}" target="_blank" rel="noopener">Open in Drive</a>`]]:[]),
+   ...(l.notes?[["Notes",esc(l.notes)]]:[]),
+  ];
+  return`<div class="card" style="margin-bottom:12px"><div class="card-h"><h3>${archived?"Past lease":"Current lease"}</h3><div style="display:flex;gap:6px;align-items:center">
+   ${ls?`<span class="status-pill ${ls.cls}">${ls.label}</span>`:""}
+   ${rs?`<span class="status-pill ${rs.cls} ${rs.cls==="late"?"clickable":""}" ${rs.cls==="late"?`data-waive="${l.id}" title="Waive late fee"`:""}>${rs.label}</span>`:""}
+   ${archived?`<button class="icon-btn" data-edit-hist="${l.id}">${svg("edit",12)}</button>`:`<button class="icon-btn" data-edit-lease="${l.id}" data-lp="${l.propertyId}" data-lu="${l.unitId}">${svg("edit",12)}</button>`}
+  </div></div>
+  <div class="card-pad" style="padding-top:2px">${rows.map(([k,v])=>`<div style="display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px"><span style="color:var(--muted)">${k}</span><span style="text-align:right;color:var(--text)">${v}</span></div>`).join("")}</div></div>`;
+ };
+ c.innerHTML=`
+ <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+  <div class="stat"><span class="accent" style="background:var(--brand)"></span><div class="lab">Total collected</div><div class="val pos">${money0(collected)}</div><div class="meta">${pays.filter(i=>!isDeposit(i)).length} payments</div></div>
+  <div class="stat"><span class="accent" style="background:#6d28d9"></span><div class="lab">Deposits held</div><div class="val">${money0(depositsHeld)}</div></div>
+  <div class="stat"><span class="accent" style="background:#5b6b7a"></span><div class="lab">Last payment</div><div class="val" style="font-size:18px">${lastPay?fmtDate(lastPay.date):"—"}</div><div class="meta">${lastPay?money(lastPay.amount)+" · "+esc(lastPay.method||""):""}</div></div>
+ </div>
+ ${leases.map(l=>leaseCard(l,false)).join("")}
+ ${hist.map(l=>leaseCard(l,true)).join("")}
+ <div class="card"><div class="card-h"><h3>Payment history · ${money(collected)}${depositsHeld||pays.some(isDeposit)?` <span style="font-weight:400;font-size:12px;color:var(--muted)">deposits shown separately</span>`:""}</h3></div>
+  <table class="tbl"><thead><tr><th>Date</th><th>Property / Unit</th><th>Type</th><th>Method</th><th class="ta-r">Amount</th><th></th></tr></thead>
+  <tbody>${pays.map(i=>`<tr class="row row-click" data-edit-inc="${i.id}">
+   <td class="num">${fmtDate(i.date)}</td>
+   <td><span style="font-weight:600;color:var(--ink)">${esc(propName(i.propertyId))}</span> <span style="color:var(--muted);font-size:12px">${esc(unitLabel(i.propertyId,i.unitId)||"")}</span></td>
+   <td><span class="tag" ${isDeposit(i)?`style="background:#ede9fe;color:#6d28d9"`:""}>${esc(i.type||"Rent")}</span></td>
+   <td><span class="tag">${esc(i.method||"—")}</span></td>
+   <td class="ta-r"><span class="money ${isDeposit(i)?"":"pos"}">${money(i.amount)}</span></td>
+   <td class="ta-r"><div style="display:flex;gap:5px;justify-content:flex-end"><button class="icon-btn" data-dup-inc="${i.id}" title="Duplicate">${svg("copy",12)}</button><button class="icon-btn" data-del-inc="${i.id}">${svg("trash",12)}</button></div></td>
+  </tr>`).join("")||`<tr><td colspan="6" class="empty">No payments recorded</td></tr>`}</tbody></table></div>`;
+}
+
+/* ===== TENANTS VIEW ===== */
+function viewTenants(c){
+ const tab=S.portalTab||"tenants";
+ const tabs=`<div class="tabs"><button class="tab ${tab==="tenants"?"active":""}" data-ptab="tenants">Tenants</button><button class="tab ${tab==="leases"?"active":""}" data-ptab="leases">Leases</button></div>`;
+
+ let body="";
+ if(tab==="tenants"){
+  const allUnits=[];
+  S.properties.forEach(p=>p.units.forEach(u=>{const l=S.leases.find(x=>x.propertyId===p.id&&x.unitId===u.id);if(u.rent<=0&&!l&&!u.tenant)return;if(!lqMatch("ten",[p.name,u.label,l?.tenantName,u.tenant]))return;allUnits.push({p,u,l,ls:leaseStatus(l),rs:rentStatus(l)});}));
+  body=`<div class="card"><div class="card-h"><h3>${allUnits.length} rentable units</h3><span class="fcount">Tap a tenant for their profile · tap a unit to rename</span></div>
+   <table class="tbl"><thead><tr><th style="width:34px"><input type="checkbox" id="selAll" title="Select all occupied"></th><th>Property</th><th>Unit</th><th>Tenant</th><th class="ta-r">Rent</th><th>Lease status</th><th>Rent status</th><th></th></tr></thead>
+   <tbody>${allUnits.map(({p,u,l,ls,rs})=>`<tr class="row">
+    <td class="selcell">${(l||u.tenant)?`<input type="checkbox" class="rowsel" data-selid="${p.id}:${u.id}" ${_sel.has(p.id+":"+u.id)?"checked":""}>`:""}</td>
+    <td><span class="clickable" data-gotoprop="${p.id}" style="font-weight:600;color:var(--ink)">${esc(p.name)}</span></td>
+    <td><input class="inp-inline" data-renu="${p.id}:${u.id}" value="${esc(u.label)}" title="Rename unit"></td>
+    <td>${l&&l.tenantName?`<span class="clickable" data-viewtenant="${esc(l.tenantName)}" style="font-weight:600;color:var(--ink)">${esc(l.tenantName)}</span>`:`<input class="inp-inline" data-tname="${p.id}:${u.id}" value="${esc(tenantFor(p.id,u.id))}" placeholder="Tenant name" title="Edit tenant name">`}</td>
+    <td class="ta-r money num">${money(l?.monthlyRent||u.rent)}</td>
+    <td><span class="status-pill ${ls.cls}">${ls.label}</span></td>
+    <td><span class="status-pill ${rs.cls} ${rs.cls==="late"&&l?"clickable":""}" ${rs.cls==="late"&&l?`data-waive="${l.id}" title="Waive late fee"`:""}>${rs.label}</span></td>
+    <td class="ta-r"><div style="display:flex;gap:5px;justify-content:flex-end">${l&&l.securityDeposit>0?`<button class="icon-btn" data-deposit="${l.id}" title="Security deposit checklist" style="color:#6d28d9">$</button>`:""}${(l||u.tenant)?`<button class="icon-btn" data-vacate="${p.id}:${u.id}" title="Mark vacant — moves tenant to Previous tenants" style="color:#c9881f">${svg("moveout",13)}</button>`:""}<button class="icon-btn" data-edit-lease="${l?.id||""}" data-lp="${p.id}" data-lu="${u.id}" title="${l?"Edit lease":"Add lease"}">${svg(l?"edit":"plus",12)}</button></div></td>
+   </tr>`).join("")||`<tr><td colspan="8" class="empty">No rentable units</td></tr>`}</tbody></table></div>${prevTenantsHtml()}`;
+ }else{
+  const rows=[];
+  S.properties.forEach(p=>p.units.forEach(u=>{const l=S.leases.find(x=>x.propertyId===p.id&&x.unitId===u.id);if(u.rent<=0&&!l&&!u.tenant)return;if(!lqMatch("ten",[p.name,u.label,l?.tenantName,u.tenant]))return;rows.push({p,u,l});}));
+  body=`<div class="card"><div class="card-h"><h3>Leases</h3><button class="btn btn-primary btn-sm" data-open="lease">${svg("plus",13)} Add lease</button></div>
+   <table class="tbl"><thead><tr><th style="width:34px"><input type="checkbox" id="selAll" title="Select all occupied"></th><th>Property / Unit</th><th>Tenant</th><th>Term</th><th class="ta-r">Rent</th><th class="ta-r">Deposit</th><th>Status</th><th>Doc</th><th></th></tr></thead>
+   <tbody>${rows.map(({p,u,l})=>{const ls=leaseStatus(l);return `<tr class="row">
+    <td class="selcell">${(l||u.tenant)?`<input type="checkbox" class="rowsel" data-selid="${p.id}:${u.id}" ${_sel.has(p.id+":"+u.id)?"checked":""}>`:""}</td>
+    <td><span style="font-weight:600;color:var(--ink)">${esc(p.name)}</span> <span style="color:var(--muted)">· ${esc(u.label)}</span></td>
+    <td>${l?esc(l.tenantName||"—"):'<span style="color:var(--faint)">No lease</span>'}</td>
+    <td class="num">${l&&l.leaseStart?fmtDate(l.leaseStart)+" – "+(l.leaseEnd?fmtDate(l.leaseEnd):"M2M"):"—"}</td>
+    <td class="ta-r money num">${l?money(l.monthlyRent):"—"}</td>
+    <td class="ta-r money num">${l?money(l.securityDeposit):"—"}</td>
+    <td>${l?`<span class="status-pill ${ls.cls}">${ls.label}</span>`:"—"}</td>
+    <td>${l?.driveLink?`<a class="btn-link btn-sm" href="${esc(l.driveLink)}" target="_blank" rel="noopener">${svg("download",13)} Doc</a>`:(l?.docData?`<button class="btn-link btn-sm" data-dl-doc="${l.id}">${svg("download",13)} PDF</button>`:"—")}</td>
+    <td class="ta-r"><button class="icon-btn" data-edit-lease="${l?.id||""}" data-lp="${p.id}" data-lu="${u.id}" title="${l?"Edit lease":"Add lease"}">${svg(l?"edit":"plus",12)}</button></td>
+   </tr>`;}).join("")||`<tr><td colspan="9" class="empty">No units yet</td></tr>`}</tbody></table></div>`;
+ }
+
+ c.innerHTML=`${listHeader("ten",tab==="leases"?"Leases":"Tenants","Search tenant, property, unit...")}${tabs}${body}`;
+ c.querySelectorAll("[data-ptab]").forEach(b=>b.onclick=()=>{S.portalTab=b.dataset.ptab;_sel=new Set();render();});
+ {const occ=[];S.properties.forEach(p=>p.units.forEach(u=>{const l=S.leases.find(x=>x.propertyId===p.id&&x.unitId===u.id);if(l||u.tenant)occ.push(p.id+":"+u.id);}));wireSel(occ,"ten");wireBulk("ten");}
+ wireListSearch("ten");
+ c.querySelectorAll("[data-renu]").forEach(el=>{el.onchange=()=>{const[pid,uid]=el.dataset.renu.split(":");const prop=S.properties.find(p=>p.id===pid);const unit=prop?.units.find(u=>u.id===uid);const v=el.value.trim();if(unit&&v){unit.label=v;save();}};el.onkeydown=e=>{if(e.key==="Enter")el.blur();};});
+ c.querySelectorAll("[data-tname]").forEach(el=>{el.onchange=()=>{const[pid,uid]=el.dataset.tname.split(":");const v=el.value.trim();const l=S.leases.find(x=>x.propertyId===pid&&x.unitId===uid);if(l)l.tenantName=v;syncUnitTenant(pid,uid,v);save();render();};el.onkeydown=e=>{if(e.key==="Enter")el.blur();};});
+}
+
+/* ===== LEASE MODAL ===== */
+function openLease(data,prefillProp,prefillUnit){
+ const ed=data||{tenantName:"",tenantEmail:"",tenantPhone:"",leaseStart:todayISO(),leaseEnd:"",monthlyRent:"",securityDeposit:"",rentDueDay:1,notes:"",propertyId:prefillProp||S.properties[0]?.id||"",unitId:prefillUnit||"",docName:"",docData:"",insCarrier:"",insPolicy:"",insExpiry:""};
+ if(!data&&prefillUnit){const p=S.properties.find(x=>x.id===(prefillProp||S.properties[0]?.id));const u=p?.units.find(x=>x.id===prefillUnit);if(u){ed.monthlyRent=u.rent;ed.tenantName=tenantFor(p.id,prefillUnit);}}
+ const propOpts=S.properties.map(p=>`<option value="${p.id}" ${ed.propertyId===p.id?"selected":""}>${esc(p.name)}</option>`).join("");
+ showModal(`<div class="modal wide"><div class="modal-h"><h2>${data?"Edit Lease":"Add Lease"}</h2><button class="icon-btn" data-close>${svg("x",14)}</button></div>
+  <div class="modal-b">
+   <div class="grid2">
+    <div class="field"><label>Property</label><select class="sel" id="l_prop">${propOpts}</select></div>
+    <div class="field"><label>Unit</label><select class="sel" id="l_unit"><option value="">Select</option>${unitOpts(ed.propertyId,ed.unitId)}</select></div>
+   </div>
+   <div class="grid2">
+    <div class="field"><label>Tenant name</label><input class="inp" id="l_name" value="${esc(ed.tenantName)}" placeholder="Full name"></div>
+    <div class="field"><label>Email</label><input class="inp" id="l_email" type="email" value="${esc(ed.tenantEmail)}" placeholder="tenant@email.com"></div>
+   </div>
+   <div class="grid2">
+    <div class="field"><label>Phone</label><input class="inp" id="l_phone" value="${esc(ed.tenantPhone)}" placeholder="(312) 555-0000"></div>
+    <div class="field"><label>Monthly rent</label><input class="inp num" id="l_rent" type="number" step="0.01" value="${ed.monthlyRent}" placeholder="0.00"></div>
+   </div>
+   <div class="grid2">
+    <div class="field"><label>Lease start</label><input class="inp" id="l_start" type="date" value="${ed.leaseStart}"></div>
+    <div class="field"><label>Lease end</label><input class="inp" id="l_end" type="date" value="${ed.leaseEnd}"><div style="font-size:11px;color:var(--muted);margin-top:3px">Leave blank for month-to-month</div></div>
+   </div>
+   <div class="grid2">
+    <div class="field"><label>Security deposit</label><input class="inp num" id="l_dep" type="number" step="0.01" value="${ed.securityDeposit}" placeholder="0.00"></div>
+    <div class="field"><label>Rent due day</label><input class="inp num" id="l_due" type="number" min="1" max="28" value="${ed.rentDueDay||1}"></div>
+   </div>
+   <div class="field"><label>Notes</label><textarea class="txa" id="l_notes" placeholder="Special terms, pet policy, etc.">${esc(ed.notes)}</textarea></div>
+   <div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:6px 0 2px">Renters insurance</div>
+   <div class="grid2">
+    <div class="field"><label>Carrier</label><input class="inp" id="l_ins_carrier" value="${esc(ed.insCarrier||"")}" placeholder="e.g. Lemonade, State Farm"></div>
+    <div class="field"><label>Policy number</label><input class="inp" id="l_ins_policy" value="${esc(ed.insPolicy||"")}" placeholder="Optional"></div>
+   </div>
+   <div class="field"><label>Policy expires</label><input class="inp" id="l_ins_expiry" type="date" value="${ed.insExpiry||""}"><div style="font-size:11px;color:var(--muted);margin-top:3px">You&#39;ll get a reminder before it lapses.</div></div>
+   <div class="field"><label>Lease document</label>
+    ${ed.driveLink?`<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="font-size:12.5px;color:var(--ink);font-weight:600">${svg("check",14)} ${esc(ed.docName)}</span><a class="btn-link btn-sm" href="${esc(ed.driveLink)}" target="_blank" rel="noopener">Open in Drive</a></div>`:(ed.docData?`<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="font-size:12.5px;color:var(--ink);font-weight:600">${svg("check",14)} ${esc(ed.docName)}</span><button class="btn-link btn-sm" id="l_dl">Download</button></div>`:"")}
+    <input type="file" id="l_file" accept=".pdf,image/*,.doc,.docx" style="font-size:13px">
+    <div style="font-size:11px;color:var(--muted);margin-top:3px">${!GOOGLE_CLIENT_ID?"Set GOOGLE_CLIENT_ID in index.html to enable uploads.":(driveOn()?"Uploads to Google Drive under Loft / Documents. No size limit.":"Connect Google Drive in Data &amp; settings to upload documents.")}</div>
+   </div>
+  </div>
+  <div class="modal-f">
+   ${data?`<button class="btn btn-danger btn-sm" id="l_del">${svg("trash",13)} Delete lease</button>`:'<span></span>'}
+   <button class="btn btn-primary" id="l_save">${svg("check",14)} Save lease</button>
+  </div></div>`);
+ $("#l_prop").onchange=function(){$("#l_unit").innerHTML='<option value="">Select</option>'+unitOpts(this.value,"");};
+ if(ed.docData&&$("#l_dl"))$("#l_dl").onclick=()=>downloadDoc(ed);
+ let newDoc=null;
+ $("#l_file").onchange=function(){
+  const f=this.files[0];if(!f)return;
+  if(!driveOn()){alert("Connect Google Drive first, under Data & settings.");this.value="";newDoc=null;return;}
+  newDoc=f;
+ };
+ $("#l_save").onclick=async()=>{
+  const pid=$("#l_prop").value,uid=$("#l_unit").value;
+  if(!pid||!uid){alert("Select a property and unit.");return;}
+  const existing=S.leases.find(x=>x.propertyId===pid&&x.unitId===uid&&(!data||x.id!==data.id));
+  if(existing){alert("A lease already exists for that unit. Edit the existing one or delete it first.");return;}
+  let docName=data?.docName||"",driveFileId=data?.driveFileId||"",driveLink=data?.driveLink||"";
+  const btn=$("#l_save"),btnHtml=btn.innerHTML;
+  if(newDoc){
+   btn.disabled=true;btn.textContent="Uploading...";
+   try{
+    const folder=await drivePath("Documents/"+propName(pid)+"/"+(unitLabel(pid,uid)||"Unit"),true);
+    const who=$("#l_name").value.trim().replace(/[\\/]/g,"-");
+    const up=await driveUpload(newDoc,(who?who+" - ":"")+newDoc.name,folder,newDoc.type,null,true);
+    docName=up.name;driveFileId=up.id;driveLink=up.webViewLink||"";
+   }catch(e){alert("Upload failed: "+e.message);btn.disabled=false;btn.innerHTML=btnHtml;return;}
+   btn.disabled=false;btn.innerHTML=btnHtml;
+  }
+  const obj={id:data?.id||uid_fn(),propertyId:pid,unitId:uid,tenantName:$("#l_name").value.trim(),tenantEmail:$("#l_email").value.trim(),tenantPhone:$("#l_phone").value.trim(),leaseStart:$("#l_start").value,leaseEnd:$("#l_end").value,monthlyRent:parseFloat($("#l_rent").value)||0,securityDeposit:parseFloat($("#l_dep").value)||0,rentDueDay:parseInt($("#l_due").value)||1,notes:$("#l_notes").value.trim(),insCarrier:$("#l_ins_carrier").value.trim(),insPolicy:$("#l_ins_policy").value.trim(),insExpiry:$("#l_ins_expiry").value,docName:docName,driveFileId:driveFileId,driveLink:driveLink,docData:data?.docData||""};
+  S.leases=data?S.leases.map(x=>x.id===obj.id?obj:x):[...S.leases,obj];
+  syncUnitTenant(obj.propertyId,obj.unitId,obj.tenantName);
+  save();closeModal();render();
+ };
+ if(data&&$("#l_del"))$("#l_del").onclick=()=>{if(confirm("Delete this lease?")){S.leases=S.leases.filter(x=>x.id!==data.id);save();closeModal();render();}};
+}
+const uid_fn=uid;
+
+/* ===== VENDORS ===== */
+function viewVend(c){
+ const sorted=[...S.vendors].filter(v=>lqMatch("ven",[v.name,v.category])).sort((a,b)=>a.name.localeCompare(b.name));
+ c.innerHTML=`${listHeader("ven","Vendors","Search vendor or category...")}<div class="card"><div class="card-h"><h3>${sorted.length} vendor${sorted.length!==1?"s":""}</h3><span style="font-size:12px;color:var(--muted)">Auto-fills category on new expenses</span></div>
+  <table class="tbl"><thead><tr><th style="width:34px"><input type="checkbox" id="selAll" title="Select all"></th><th>Vendor</th><th>Default category</th><th class="ta-r">Expenses</th><th></th></tr></thead>
+  <tbody>${sorted.map(v=>{const ct=S.expenses.filter(e=>e.vendor===v.name).length;return`<tr class="row">
+   <td class="selcell"><input type="checkbox" class="rowsel" data-selid="${v.id}" ${_sel.has(v.id)?"checked":""}></td>
+   <td><span class="clickable" data-setfilter='{"vendor":"${esc(v.name)}","view":"expenses"}' style="font-weight:600;color:var(--ink)">${esc(v.name)}</span></td>
+   <td><span class="badge" style="background:${catColor(v.category)}20"><span class="dot" style="background:${catColor(v.category)}"></span>${esc(v.category)}</span></td>
+   <td class="ta-r num">${ct}</td>
+   <td class="ta-r"><div style="display:flex;gap:5px;justify-content:flex-end"><button class="icon-btn" data-edit-vendor="${v.id}">${svg("edit",12)}</button><button class="icon-btn" data-del-vendor="${v.id}">${svg("trash",12)}</button></div></td></tr>`;}).join("")}</tbody></table></div>`;
+ wireSel(sorted.map(v=>v.id),"ven");wireBulk("ven");wireListSearch("ven");
+}
+
+/* ===== REPORTS ===== */
+function viewReports(c){
+ const ex=filterItems(S.expenses,"expense"),inc=filterItems(S.income,"income");
+ const tIn=revSum(inc);
+ const heldDeposits=S.leases.reduce((s,l)=>s+(l.securityDeposit||0),0);
+ const catRows=CATEGORIES.map(ct=>({name:ct.name,value:ex.filter(e=>e.category===ct.name).reduce((s,e)=>s+e.amount,0)})).filter(x=>x.value>0);
+ const tEx=catRows.reduce((s,x)=>s+x.value,0),net=tIn-tEx;
+ const label=dateLabel();
+
+ c.innerHTML=`
+ ${filterBar({showVendor:false,showCategory:false})}
+ <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+  <button class="btn btn-ghost" data-exp="pl">${svg("download",14)} P&amp;L CSV</button>
+  <button class="btn btn-ghost" data-exp="expenses">${svg("download",14)} Expenses CSV</button>
+  <button class="btn btn-ghost" data-exp="rent">${svg("download",14)} Rent Roll CSV</button>
+ </div>
+ <div class="card" style="margin-bottom:12px"><div class="card-h"><h3>Profit &amp; Loss — ${esc(label)}</h3></div>
+  <table class="tbl"><tbody>
+   <tr><td colspan="2" style="font-weight:700;color:var(--ink);background:var(--surface-2)">Income</td></tr>
+   <tr class="row"><td>Rent &amp; Income</td><td class="ta-r money pos">${money(tIn)}</td></tr>
+   <tr><td colspan="2" style="font-weight:700;color:var(--ink);background:var(--surface-2)">Expenses</td></tr>
+   ${catRows.map(ct=>`<tr class="row"><td><span class="dot" style="background:${catColor(ct.name)};margin-right:6px"></span>${esc(ct.name)}</td><td class="ta-r money">${money(ct.value)}</td></tr>`).join("")||`<tr><td colspan="2" style="color:var(--muted);padding:14px">No expenses</td></tr>`}
+   <tr><td style="font-weight:700;color:var(--ink)">Total Expenses</td><td class="ta-r money neg">${money(tEx)}</td></tr>
+   <tr style="background:var(--surface-2)"><td class="lf" style="font-weight:700;color:var(--ink);font-size:14px">Net Operating Income</td><td class="ta-r money lf" style="font-size:15px;color:${net>=0?"var(--brand)":"var(--neg)"}">${money(net)}</td></tr>
+  </tbody></table></div>
+
+ <div class="card" style="margin-top:14px"><div class="card-h"><h3>${svg("upload",15)} Import expenses CSV</h3></div>
+  <div class="card-pad" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+   <div style="flex:1;min-width:200px;font-size:13px;color:var(--muted)">Export your FreshBooks expense list as CSV, then load it here. Columns get mapped and old categories sort into the tax set automatically.</div>
+   <input type="file" id="csvInput" accept=".csv" style="display:none">
+   <button class="btn btn-primary" data-import>${svg("upload",14)} Import CSV</button>
+  </div></div>
+
+ <div class="card" style="margin-top:14px"><div class="card-h"><h3>${svg("settings",15)} Data management</h3></div>
+  <div class="card-pad" style="display:flex;flex-direction:column;gap:12px">
+   <div style="font-size:13px;color:var(--muted)"><b style="color:var(--text)">Data syncs to Cloudflare D1 and caches locally.</b> Backup downloads a copy to this device. Restore loads one back in. Connect Drive below to also get a dated copy saved automatically.</div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn btn-ghost" data-backup>${svg("download",14)} Backup</button>
+    <input type="file" id="restoreInput" accept=".json" style="display:none">
+    <button class="btn btn-ghost" data-restore>${svg("upload",14)} Restore</button>
+    <div style="flex:1"></div>
+    <button class="btn btn-ghost" data-seed>Load starter data</button>
+    <button class="btn btn-danger" data-clear>Clear all</button>
+   </div>
+  </div></div>
+
+ <div class="card" style="margin-top:14px"><div class="card-h"><h3>${svg("upload",15)} Google Drive</h3></div>
+  <div class="card-pad" style="display:flex;flex-direction:column;gap:12px">
+   <div style="font-size:13px;color:var(--muted)" id="drvStatus"></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center" id="drvBtns"></div>
+  </div></div>`;
+
+ c.querySelector("[data-exp='pl']").onclick=()=>{const r=[[`Profit & Loss — ${label}`],[],["Income"],["Rent & Income",tIn.toFixed(2)],[],["Expenses"]];catRows.forEach(x=>r.push([x.name,x.value.toFixed(2)]));r.push(["Total Expenses",tEx.toFixed(2)],[],["Net Operating Income",net.toFixed(2)]);downloadCSV(`pnl-${label.replace(/\s/g,"-")}.csv`,r);};
+ c.querySelector("[data-exp='expenses']").onclick=()=>{const r=[["Date","Vendor","Category","Property","Unit","Description","Amount","Recurring"]];ex.sort((a,b)=>a.date.localeCompare(b.date)).forEach(e=>r.push([e.date,e.vendor,e.category,propName(e.propertyId),e.unitId?unitLabel(e.propertyId,e.unitId):"",e.description,e.amount.toFixed(2),e.recurring?"Yes":"No"]));downloadCSV(`expenses-${label.replace(/\s/g,"-")}.csv`,r);};
+ c.querySelector("[data-exp='rent']").onclick=()=>{const r=[["Date","Property","Unit","Tenant","Method","Amount"]];inc.sort((a,b)=>a.date.localeCompare(b.date)).forEach(i=>r.push([i.date,propName(i.propertyId),unitLabel(i.propertyId,i.unitId),i.tenant,i.method,i.amount.toFixed(2)]));downloadCSV(`rent-roll-${label.replace(/\s/g,"-")}.csv`,r);};
+ c.querySelector("[data-backup]").onclick=()=>dlBlob(`loft-backup-${todayISO()}.json`,new Blob([JSON.stringify(snapshot(),null,2)],{type:"application/json"}));
+ const ri=c.querySelector("#restoreInput");c.querySelector("[data-restore]").onclick=()=>ri.click();
+ ri.onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);S.properties=d.properties||[];S.expenses=d.expenses||[];S.income=d.income||[];S.vendors=d.vendors||DEFAULT_VENDORS;S.leases=d.leases||[];S.leaseHistory=d.leaseHistory||[];S.dismissed=d.dismissed||[];S.feeWaivers=d.feeWaivers||{};save();render();alert("Restored.");}catch(x){alert("Could not read file.");}};rd.readAsText(f);};
+ c.querySelector("[data-seed]").onclick=()=>{if(confirm("Replace with starter data?")){S.properties=JSON.parse(JSON.stringify(SEED_PROPERTIES));S.expenses=JSON.parse(JSON.stringify(SEED_EXPENSES));S.income=JSON.parse(JSON.stringify(SEED_INCOME));S.vendors=JSON.parse(JSON.stringify(DEFAULT_VENDORS));S.leases=[];save();render();}};
+ c.querySelector("[data-clear]").onclick=()=>{if(confirm("Delete ALL data?")){S.properties=[];S.expenses=[];S.income=[];S.vendors=JSON.parse(JSON.stringify(DEFAULT_VENDORS));S.leases=[];save();render();}};
+ const drvS=c.querySelector("#drvStatus"),drvB=c.querySelector("#drvBtns");
+ function drvRender(){
+  if(!GOOGLE_CLIENT_ID){drvS.innerHTML='<b style="color:var(--text)">Not set up yet.</b> Add your Google OAuth client ID to the GOOGLE_CLIENT_ID line near the top of index.html, then redeploy.';drvB.innerHTML="";return;}
+  if(IS_DEMO){drvS.innerHTML='<b style="color:var(--text)">Off in demo mode.</b>';drvB.innerHTML="";return;}
+  if(!S.drive||!S.drive.enabled){
+   drvS.innerHTML='<b style="color:var(--text)">Not connected.</b> Connect to store lease documents in Drive and get an automatic backup once a day.';
+   drvB.innerHTML='<button class="btn btn-primary" data-drv-c>Connect Google Drive</button>';
+  }else{
+   const lb=S.drive.lastBackup?fmtDate(S.drive.lastBackup.slice(0,10)):"never";
+   drvS.innerHTML='<b style="color:var(--text)">Connected.</b> Files live in the <b>Loft</b> folder of your Drive. Last backup: '+esc(lb)+'.';
+   drvB.innerHTML='<button class="btn btn-ghost" data-drv-b>Back up now</button><div style="flex:1"></div><button class="btn btn-ghost" data-drv-d>Disconnect</button>';
+  }
+  const cb=drvB.querySelector("[data-drv-c]");
+  if(cb)cb.onclick=async()=>{cb.disabled=true;cb.textContent="Connecting...";try{await driveConnect();await driveBackup(true);}catch(e){alert("Could not connect: "+e.message);}drvRender();};
+  const bb=drvB.querySelector("[data-drv-b]");
+  if(bb)bb.onclick=async()=>{bb.disabled=true;bb.textContent="Backing up...";try{await driveBackup(true);}catch(e){alert("Backup failed: "+e.message);}drvRender();};
+  const db=drvB.querySelector("[data-drv-d]");
+  if(db)db.onclick=()=>{if(confirm("Disconnect Google Drive? Files already there stay put."))
+   {driveDisconnect();drvRender();}};
+ }
+ drvRender();
+ const ci=c.querySelector("#csvInput");c.querySelector("[data-import]").onclick=()=>ci.click();
+ ci.onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>openImport(parseCSV(rd.result));rd.readAsText(f);ci.value="";};
+}
+
+/* ===== MODALS ===== */
+function showModal(html){$("#modalRoot").innerHTML=`<div class="overlay">${html}</div>`;const ov=$(".overlay");ov.addEventListener("mousedown",e=>{if(e.target===ov)closeModal();});document.querySelectorAll("[data-close]").forEach(b=>b.onclick=closeModal);}
+function closeModal(){$("#modalRoot").innerHTML="";}
+const INCOME_SOURCES=["Laundry","Parking","Storage","Late fee","Other"];
+function sourceExtras(sel){return INCOME_SOURCES.map(s=>`<option value="src:${s}" ${sel==="src:"+s?"selected":""}>${s}</option>`).join("");}
+function unitOpts(pid,sel){const p=S.properties.find(x=>x.id===pid);if(!p)return"";return p.units.map(u=>`<option value="${u.id}" ${u.id===sel?"selected":""}>${esc(u.label)}</option>`).join("");}
+
+function openExpense(data,prefillProp){
+ const ed=data||{date:todayISO(),vendor:"",category:"Repairs",amount:"",description:"",propertyId:prefillProp||S.properties[0]?.id||"",unitId:"",recurring:false};
+ showModal(`<div class="modal"><div class="modal-h"><h2>${data?.id?"Edit Expense":"New Expense"}</h2><button class="icon-btn" data-close>${svg("x",14)}</button></div>
+  <div class="modal-b">
+   <div class="grid2"><div class="field"><label>Vendor</label><input class="inp" id="m_vendor" list="vl" value="${esc(ed.vendor)}" placeholder="Type or pick"><datalist id="vl">${S.vendors.map(v=>`<option value="${esc(v.name)}">`).join("")}</datalist></div><div class="field"><label>Category</label><select class="sel" id="m_cat">${CATEGORIES.map(x=>`<option ${ed.category===x.name?"selected":""}>${x.name}</option>`).join("")}</select></div></div>
+   <div class="grid2"><div class="field"><label>Amount</label><input class="inp num" id="m_amt" type="number" step="0.01" value="${ed.amount}" placeholder="0.00"></div><div class="field"><label>Date</label><input class="inp" id="m_date" type="date" value="${ed.date}"></div></div>
+   <div class="grid2"><div class="field"><label>Property</label><select class="sel" id="m_prop"><option value="">Unassigned</option>${S.properties.map(p=>`<option value="${p.id}" ${ed.propertyId===p.id?"selected":""}>${esc(p.name)}</option>`).join("")}</select></div><div class="field"><label>Unit</label><select class="sel" id="m_unit"><option value="">Whole property</option>${unitOpts(ed.propertyId,ed.unitId)}</select></div></div>
+   <div class="field"><label>Description</label><textarea class="txa" id="m_desc" placeholder="e.g. wax seal, toilet bolts">${esc(ed.description)}</textarea></div>
+   <label class="chk"><input type="checkbox" id="m_rec" ${ed.recurring?"checked":""}> Recurring</label>
+  </div><div class="modal-f"><button class="btn-link" data-close>Cancel</button><div style="display:flex;gap:8px">${modalDupBtn(data)}<button class="btn btn-primary" id="m_save">${svg("check",14)} Save</button></div></div></div>`);
+ wireModalDup(data,()=>S.expenses,v=>S.expenses=v,openExpense);
+ $("#m_vendor").onchange=function(){const v=S.vendors.find(x=>x.name===this.value);if(v)$("#m_cat").value=v.category;};
+ $("#m_prop").onchange=function(){$("#m_unit").innerHTML='<option value="">Whole property</option>'+unitOpts(this.value,"");};
+ $("#m_save").onclick=()=>{const v=$("#m_vendor").value.trim(),a=parseFloat($("#m_amt").value);if(!v||isNaN(a))return alert("Add vendor and amount.");const obj={id:ed.id||uid(),vendor:v,category:$("#m_cat").value,amount:a,date:$("#m_date").value||todayISO(),propertyId:$("#m_prop").value,unitId:$("#m_unit").value,description:$("#m_desc").value.trim(),recurring:$("#m_rec").checked};S.expenses=data?.id?S.expenses.map(x=>x.id===obj.id?obj:x):[obj,...S.expenses];save();closeModal();render();};}
+function openIncome(data){
+ const ed=data||{date:todayISO(),propertyId:S.properties[0]?.id||"",unitId:"",tenant:"",amount:"",method:"Zelle",notes:""};
+ const methods=["Zelle","Check","Cash","ACH / Bank","Venmo","Money order","Other"];
+ showModal(`<div class="modal"><div class="modal-h"><h2>${data?.id?"Edit Payment":"Record Income"}</h2><button class="icon-btn" data-close>${svg("x",14)}</button></div>
+  <div class="modal-b">
+   <div class="grid2"><div class="field"><label>Property</label><select class="sel" id="i_prop">${S.properties.map(p=>`<option value="${p.id}" ${ed.propertyId===p.id?"selected":""}>${esc(p.name)}</option>`).join("")}</select></div><div class="field"><label>Source</label><select class="sel" id="i_unit"><option value="">Select</option>${unitOpts(ed.propertyId,ed.unitId)}${sourceExtras(ed.unitId)}</select></div></div>
+   <div class="grid2"><div class="field"><label>Amount</label><input class="inp num" id="i_amt" type="number" step="0.01" value="${ed.amount}" placeholder="0.00"><div id="i_feehint" style="display:none;font-size:11.5px;color:var(--neg);margin-top:4px;line-height:1.4"></div></div><div class="field"><label>Date</label><input class="inp" id="i_date" type="date" value="${ed.date}"></div></div>
+   <div class="grid2"><div class="field"><label>Tenant</label><select class="sel" id="i_tenant_sel"></select><input class="inp" id="i_tenant" value="${esc(ed.tenant)}" placeholder="Type the name" style="display:none;margin-top:6px"></div><div class="field"><label>Method</label><select class="sel" id="i_method">${methods.map(m=>`<option ${ed.method===m?"selected":""}>${m}</option>`).join("")}</select></div></div>
+   <div class="field"><label>Type</label><select class="sel" id="i_type">${["Rent","Security deposit","Move-in fee","Other"].map(t=>`<option ${(ed.type||"Rent")===t?"selected":""}>${t}</option>`).join("")}</select><div id="i_typehint" style="display:none;font-size:11.5px;color:var(--muted);margin-top:4px">Held in trust for the tenant — excluded from income totals and doesn&#39;t count as rent paid.</div></div>
+   <div class="field"><label>Notes</label><textarea class="txa" id="i_notes" placeholder="Optional">${esc(ed.notes)}</textarea></div>
+  </div><div class="modal-f"><button class="btn-link" data-close>Cancel</button><div style="display:flex;gap:8px">${modalDupBtn(data)}<button class="btn btn-primary" id="i_save">${svg("check",14)} Save</button></div></div></div>`);
+ wireModalDup(data,()=>S.income,v=>S.income=v,openIncome);
+ function buildTenantSel(){
+  const pid=$("#i_prop").value,uid2=$("#i_unit").value;
+  const roster=unitTenantRoster(pid,uid2).filter(n=>n&&n!=="Tenant"&&n!=="Occupied");
+  const cur=($("#i_tenant").value||"").trim();
+  const inRoster=cur&&roster.includes(cur);
+  const opts=[...roster.map(n=>`<option value="${esc(n)}" ${cur===n?"selected":""}>${esc(n)}</option>`),
+   `<option value="" ${!cur?"selected":""}>— no tenant —</option>`,
+   `<option value="__other__" ${cur&&!inRoster?"selected":""}>Other name...</option>`];
+  $("#i_tenant_sel").innerHTML=opts.join("");
+  $("#i_tenant").style.display=(cur&&!inRoster)?"block":"none";
+ }
+ $("#i_type").onchange=function(){
+  $("#i_typehint").style.display=this.value==="Security deposit"?"block":"none";
+  if(this.value==="Security deposit"){const l=S.leases.find(x=>x.propertyId===$("#i_prop").value&&x.unitId===$("#i_unit").value);if(l&&l.securityDeposit&&!parseFloat($("#i_amt").value))$("#i_amt").value=l.securityDeposit;}
+ };
+ $("#i_type").onchange();
+ $("#i_tenant_sel").onchange=function(){
+  if(this.value==="__other__"){$("#i_tenant").style.display="block";$("#i_tenant").focus();}
+  else{$("#i_tenant").style.display="none";$("#i_tenant").value=this.value;}
+ };
+ buildTenantSel();
+ $("#i_prop").onchange=function(){$("#i_unit").innerHTML='<option value="">Select</option>'+unitOpts(this.value,"")+sourceExtras("");buildTenantSel();};
+ function feeHint(){
+  const hint=$("#i_feehint");if(!hint)return;
+  const l=S.leases.find(x=>x.propertyId===$("#i_prop").value&&x.unitId===$("#i_unit").value);
+  const ri=l?rentInfo(l):null;
+  if(ri&&ri.state==="late"&&ri.baseFee>0){
+   hint.style.display="block";
+   const waivedTxt=ri.waived>0?` <span style="color:var(--muted)">(${money(ri.waived)} waived)</span>`:"";
+   hint.innerHTML=`${ri.daysPast} days past due. Late fee owed: <b>${money(ri.fee)}</b>${waivedTxt}${ri.fee>0?` <button type="button" class="btn-link" id="i_addfee" style="font-size:11.5px">Add to amount</button>`:""} <button type="button" class="btn-link" id="i_waive" style="font-size:11.5px">Waive...</button>`;
+   const b=hint.querySelector("#i_addfee");
+   if(b)b.onclick=()=>{const cur=parseFloat($("#i_amt").value)||0;$("#i_amt").value=(Math.round((cur+ri.fee)*100)/100).toFixed(2);b.replaceWith(document.createTextNode(" added"));};
+   const w=hint.querySelector("#i_waive");
+   if(w)w.onclick=()=>{closeModal();openWaiveFee(l.id);};
+  }else hint.style.display="none";
+ }
+ $("#i_unit").onchange=function(){if((this.value||"").startsWith("src:")){buildTenantSel();feeHint();return;}const p=S.properties.find(x=>x.id===$("#i_prop").value),u=p?.units.find(x=>x.id===this.value);if(u&&!$("#i_amt").value)$("#i_amt").value=u.rent;const name=tenantFor($("#i_prop").value,this.value);if(name&&name!=="Owner-occupied")$("#i_tenant").value=name;buildTenantSel();feeHint();};
+ feeHint();
+ $("#i_save").onclick=()=>{const a=parseFloat($("#i_amt").value),pid=$("#i_prop").value;if(!pid||isNaN(a))return alert("Pick property and amount.");const obj={id:ed.id||uid(),propertyId:pid,unitId:$("#i_unit").value,amount:a,date:$("#i_date").value||todayISO(),tenant:($("#i_tenant_sel").value==="__other__"?$("#i_tenant").value:$("#i_tenant_sel").value).trim(),type:$("#i_type").value,method:$("#i_method").value,notes:$("#i_notes").value.trim()};S.income=data?.id?S.income.map(x=>x.id===obj.id?obj:x):[obj,...S.income];save();closeModal();render();};}
+function openProperty(data){
+ let units=data?JSON.parse(JSON.stringify(data.units)):[{id:uid(),label:"Unit 1",rent:"",tenant:"",addons:[]}];
+ let baddons=data?JSON.parse(JSON.stringify(data.addons||[])):[];
+ const renderAll=()=>{
+  $("#baddonList").innerHTML=baddons.map(a=>`<div class="addon-row"><input class="inp" data-ba="${a.id}" data-k="label" value="${esc(a.label)}" placeholder="e.g. Laundry, Vending, Parking"><input class="inp num" data-ba="${a.id}" data-k="rent" type="number" value="${a.rent}" placeholder="Monthly"><button class="icon-btn" data-delba="${a.id}">${svg("trash",12)}</button></div>`).join("")||'<div style="font-size:12px;color:var(--muted);padding:2px 0">Common-space income like laundry goes here.</div>';
+  $("#unitList").innerHTML=units.map(u=>`<div class="unit-edit"><div class="unit-edit-row"><input class="inp" data-u="${u.id}" data-k="label" value="${esc(u.label)}" placeholder="Unit label"><input class="inp num" data-u="${u.id}" data-k="rent" type="number" value="${u.rent}" placeholder="Rent"><input class="inp" data-u="${u.id}" data-k="tenant" value="${esc(u.tenant)}" placeholder="Tenant"><button class="icon-btn" data-delu="${u.id}" ${units.length===1?"disabled":""}>${svg("trash",12)}</button></div><div class="unit-addons">${(u.addons||[]).map(a=>`<div class="addon-row sub"><span class="addon-arrow">&#8627;</span><input class="inp" data-ua="${u.id}:${a.id}" data-k="label" value="${esc(a.label)}" placeholder="e.g. Garage, Storage"><input class="inp num" data-ua="${u.id}:${a.id}" data-k="rent" type="number" value="${a.rent}" placeholder="Rent"><button class="icon-btn" data-delua="${u.id}:${a.id}">${svg("trash",12)}</button></div>`).join("")}<button class="btn-link" data-addua="${u.id}" style="font-size:12px">+ Add-on to this unit</button></div></div>`).join("");
+  wire();
+ };
+ const wire=()=>{
+  document.querySelectorAll("[data-u]").forEach(el=>el.oninput=()=>{const u=units.find(x=>x.id===el.dataset.u);u[el.dataset.k]=el.value;});
+  document.querySelectorAll("[data-ba]").forEach(el=>el.oninput=()=>{const a=baddons.find(x=>x.id===el.dataset.ba);if(a)a[el.dataset.k]=el.value;});
+  document.querySelectorAll("[data-ua]").forEach(el=>el.oninput=()=>{const[ui,ai]=el.dataset.ua.split(":");const u=units.find(x=>x.id===ui);const a=(u?.addons||[]).find(x=>x.id===ai);if(a)a[el.dataset.k]=el.value;});
+  document.querySelectorAll("[data-delu]").forEach(b=>b.onclick=()=>{units=units.filter(x=>x.id!==b.dataset.delu);renderAll();});
+  document.querySelectorAll("[data-delba]").forEach(b=>b.onclick=()=>{baddons=baddons.filter(x=>x.id!==b.dataset.delba);renderAll();});
+  document.querySelectorAll("[data-delua]").forEach(b=>b.onclick=()=>{const[ui,ai]=b.dataset.delua.split(":");const u=units.find(x=>x.id===ui);if(u)u.addons=(u.addons||[]).filter(x=>x.id!==ai);renderAll();});
+  document.querySelectorAll("[data-addua]").forEach(b=>b.onclick=()=>{const u=units.find(x=>x.id===b.dataset.addua);u.addons=u.addons||[];u.addons.push({id:uid(),label:"",rent:""});renderAll();});
+ };
+ showModal(`<div class="modal wide"><div class="modal-h"><h2>${data?"Edit Property":"Add Property"}</h2><button class="icon-btn" data-close>${svg("x",14)}</button></div>
+  <div class="modal-b"><div class="grid2"><div class="field"><label>Name</label><input class="inp" id="p_name" value="${esc(data?.name||"")}" placeholder="e.g. Logan Square Three-Flat"></div><div class="field"><label>Address</label><input class="inp" id="p_addr" value="${esc(data?.address||"")}" placeholder="Street, City, IL ZIP"></div></div>
+  <div style="margin-top:4px"><div style="display:flex;justify-content:space-between;margin-bottom:6px"><label style="font-size:11.5px;font-weight:600">Units</label><button class="btn-link" id="p_addu">+ Add unit</button></div><div id="unitList" style="display:flex;flex-direction:column;gap:10px"></div></div>
+  <div style="margin-top:14px"><div style="display:flex;justify-content:space-between;margin-bottom:6px"><label style="font-size:11.5px;font-weight:600">Building add-ons <span style="color:var(--muted);font-weight:400">· common-space income</span></label><button class="btn-link" id="p_addba">+ Add building add-on</button></div><div id="baddonList" style="display:flex;flex-direction:column;gap:6px"></div></div>
+  </div><div class="modal-f"><button class="btn-link" data-close>Cancel</button><button class="btn btn-primary" id="p_save">${svg("check",14)} Save</button></div></div>`);
+ renderAll();
+ $("#p_addu").onclick=()=>{units.push({id:uid(),label:"Unit "+(units.length+1),rent:"",tenant:"",addons:[]});renderAll();};
+ $("#p_addba").onclick=()=>{baddons.push({id:uid(),label:"",rent:""});renderAll();};
+ $("#p_save").onclick=()=>{const n=$("#p_name").value.trim();if(!n)return alert("Name the property.");const cleanA=arr=>arr.filter(a=>(a.label||"").trim()||a.rent).map(a=>({id:a.id,label:(a.label||"").trim()||"Add-on",rent:parseFloat(a.rent)||0}));const obj={id:data?.id||uid(),name:n,address:$("#p_addr").value.trim(),addons:cleanA(baddons),units:units.map(u=>({id:u.id,label:u.label||"Unit",rent:parseFloat(u.rent)||0,tenant:u.tenant||"",addons:cleanA(u.addons||[])}))};S.properties=data?S.properties.map(x=>x.id===obj.id?obj:x):[...S.properties,obj];save();closeModal();render();};}
+function openVendor(data){
+ showModal(`<div class="modal"><div class="modal-h"><h2>${data?"Edit Vendor":"Add Vendor"}</h2><button class="icon-btn" data-close>${svg("x",14)}</button></div>
+  <div class="modal-b"><div class="field"><label>Name</label><input class="inp" id="v_name" value="${esc(data?.name||"")}" placeholder="e.g. Bullis Lock Co"></div><div class="field"><label>Default category</label><select class="sel" id="v_cat">${CATEGORIES.map(x=>`<option ${data?.category===x.name?"selected":""}>${x.name}</option>`).join("")}</select></div>
+  </div><div class="modal-f"><button class="btn-link" data-close>Cancel</button><button class="btn btn-primary" id="v_save">${svg("check",14)} Save</button></div></div>`);
+ $("#v_save").onclick=()=>{const n=$("#v_name").value.trim();if(!n)return alert("Name the vendor.");const obj={id:data?.id||uid(),name:n,category:$("#v_cat").value};S.vendors=data?S.vendors.map(x=>x.id===obj.id?obj:x):[...S.vendors,obj];save();closeModal();render();};}
+function openImport(rows){
+ if(!rows.length)return alert("CSV is empty.");
+ const headers=rows[0].map(h=>String(h).trim()),data=rows.slice(1);
+ const guess=(keys)=>headers.findIndex(h=>keys.some(k=>h.toLowerCase().includes(k)));
+ const g={date:guess(["date"]),vendor:guess(["vendor","merchant","payee","name"]),amount:guess(["amount","total","cost"]),category:guess(["category"]),desc:guess(["description","notes","memo"])};
+ const opts=`<option value="-1">— none —</option>`+headers.map((h,i)=>`<option value="${i}">${esc(h)}</option>`).join("");
+ const sel=(id,sv)=>`<select class="sel" id="${id}">${opts.replace(`value="${sv}"`,`value="${sv}" selected`)}</select>`;
+ showModal(`<div class="modal wide"><div class="modal-h"><h2>Import expenses</h2><button class="icon-btn" data-close>${svg("x",14)}</button></div>
+  <div class="modal-b"><div style="font-size:13px;color:var(--muted)">Found <b>${data.length}</b> rows. Match columns below.</div>
+   <div class="grid2"><div class="field"><label>Date</label>${sel("imp_date",g.date)}</div><div class="field"><label>Vendor</label>${sel("imp_vendor",g.vendor)}</div><div class="field"><label>Amount</label>${sel("imp_amount",g.amount)}</div><div class="field"><label>Category</label>${sel("imp_category",g.category)}</div><div class="field"><label>Description</label>${sel("imp_desc",g.desc)}</div><div class="field"><label>Assign to property</label><select class="sel" id="imp_prop"><option value="">Unassigned</option>${S.properties.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("")}</select></div></div>
+  </div><div class="modal-f"><button class="btn-link" data-close>Cancel</button><button class="btn btn-primary" id="imp_go">${svg("check",14)} Import ${data.length}</button></div></div>`);
+ $("#imp_go").onclick=()=>{const gi=id=>parseInt($(id).value,10);const di=gi("#imp_date"),vi=gi("#imp_vendor"),ai=gi("#imp_amount"),catI=gi("#imp_category"),dsi=gi("#imp_desc"),pid=$("#imp_prop").value;let added=0;const newOnes=[];
+  data.forEach(r=>{const amt=ai>=0?numParse(r[ai]):0;if(!amt)return;newOnes.push({id:uid(),date:di>=0?toISO(r[di])||todayISO():todayISO(),vendor:vi>=0?String(r[vi]).trim():"Imported",category:catI>=0?mapCategory(r[catI]):"Other",amount:amt,description:dsi>=0?String(r[dsi]).trim():"",propertyId:pid,unitId:"",recurring:false});added++;});
+  S.expenses=[...newOnes,...S.expenses];save();closeModal();nav("expenses");setTimeout(()=>alert(`Imported ${added} expenses.`),50);};}
+
+/* ===== NAVIGATION HISTORY ===== */
+const ROUTES={dashboard:"/",expenses:"/expenses",income:"/income",properties:"/properties",tenants:"/tenants",vendors:"/vendors",reports:"/reports"};
+function pathFor(view,param){
+ if(view==="propertyDetail")return "/properties/"+param;
+ if(view==="expenseDetail")return "/expenses/"+param;
+ if(view==="tenantDetail")return "/tenants/"+encodeURIComponent(param||"");
+ return ROUTES[view]||"/";
+}
+function applyPath(){
+ const segs=location.pathname.replace(/^\/+|\/+$/g,"").split("/").filter(Boolean);
+ if(segs[segs.length-1]==="demo")segs.pop();
+ const a=segs[0],b=segs[1];
+ S.detailProp=null;S.detailExp=null;S.detailTenant=null;
+ if(!a){S.view="dashboard";return;}
+ if(a==="properties"){if(b&&S.properties.some(p=>p.id===b)){S.view="propertyDetail";S.detailProp=b;}else S.view="properties";return;}
+ if(a==="expenses"){if(b&&S.expenses.some(e=>e.id===b)){S.view="expenseDetail";S.detailExp=b;}else S.view="expenses";return;}
+ if(a==="tenants"){
+  if(b){const name=decodeURIComponent(b);
+   if(S.leases.some(l=>l.tenantName===name)||S.leaseHistory.some(x=>x.tenantName===name)||S.income.some(i=>i.tenant===name)){S.view="tenantDetail";S.detailTenant=name;return;}}
+  S.view="tenants";return;}
+ S.view=["income","vendors","reports"].includes(a)?a:"dashboard";
+}
+function nav(view,param){
+ S.view=view;
+ S.detailProp=view==="propertyDetail"?(param||null):null;
+ S.detailExp=view==="expenseDetail"?(param||null):null;
+ S.detailTenant=view==="tenantDetail"?(param||null):null;
+ try{history.pushState({v:view,p:param||null},"",pathFor(view,param)+location.search);}catch(e){}
+ _qe=null;_qi=null;_fOpen=false;_fd=null;_sel=new Set();_selKind="";_bo=false;_bview="menu";_expTab="all";_lq={inc:"",ven:"",ten:""};
+ window.scrollTo(0,0);
+ render();
+}
+window.addEventListener('popstate',()=>{applyPath();render();});
+
+/* ===== DELEGATION ===== */
+document.addEventListener("click",ev=>{
+ if(_bo&&ev.target.isConnected!==false&&document.body.contains(ev.target)&&!ev.target.closest("#bulkDD")){_bo=false;_bview="menu";const m=document.getElementById("bulkMenu");if(m)m.style.display="none";}
+ const bell=ev.target.closest("#bellBtn");
+ if(bell){toggleBell();return;}
+ const bx=ev.target.closest("[data-bell-x]");
+ if(bx){dismissAlert(bx.dataset.bellX);return;}
+ if(ev.target.closest("[data-bell-all]")){activeAlerts().forEach(a=>{S.dismissed=[...new Set([...(S.dismissed||[]),a.key])];});save();renderBell();return;}
+ const bd=ev.target.closest("[data-bell-dep]");
+ if(bd){toggleBell(false);openDeposit(bd.dataset.bellDep);return;}
+ const bv=ev.target.closest("[data-bell-view]");
+ if(bv){const lid=bv.dataset.bellView;toggleBell(false);const l=S.leases.find(x=>x.id===lid);if(l)openLease(l);return;}
+ if(!ev.target.closest("#bellPanel"))toggleBell(false);
+});
+document.addEventListener("click",ev=>{
+ if(ev.target.closest(".selcell")||ev.target.id==="selAll")return;
+ if(ev.target.closest("[data-bulk-del]")){
+  if(!_sel.size)return;
+  if(confirm(`Delete ${_sel.size} expense${_sel.size!==1?"s":""}? This can’t be undone.`)){
+   S.expenses=S.expenses.filter(x=>!_sel.has(x.id));_sel=new Set();save();render();
+  }
+  return;
+ }
+ if(ev.target.closest("[data-bulk-clear]")){_sel=new Set();render();return;}
+ const t=ev.target.closest("[data-nav],[data-open],[data-viewexp],[data-viewtenant],[data-edit-exp],[data-del-exp],[data-dup-exp],[data-qedit],[data-qe-adv],[data-qiedit],[data-qi-adv],[data-edit-inc],[data-del-inc],[data-dup-inc],[data-edit-prop],[data-del-prop],[data-edit-vendor],[data-del-vendor],[data-edit-lease],[data-vacate],[data-edit-hist],[data-del-hist],[data-restore],[data-waive],[data-deposit],[data-dl-doc],[data-gotoprop],[data-setfilter],[data-sortcol]");
+ if(!t)return;
+ if(t.dataset.nav){nav(t.dataset.nav);return;}
+ if(t.dataset.open){const pf=t.dataset.prefill||"";({expense:()=>openExpense(null,pf),income:openIncome,property:openProperty,lease:()=>openLease(),vendor:openVendor,past:()=>openPastTenant()}[t.dataset.open])();return;}
+ if(t.dataset.viewexp){nav("expenseDetail",t.dataset.viewexp);return;}
+ if(t.dataset.viewtenant){nav("tenantDetail",t.dataset.viewtenant);return;}
+ if(t.dataset.editExp){openExpense(S.expenses.find(x=>x.id===t.dataset.editExp));return;}
+ if(t.dataset.delExp){if(confirm("Delete this expense?")){const back=S.view==="expenseDetail"&&S.detailExp===t.dataset.delExp;S.expenses=S.expenses.filter(x=>x.id!==t.dataset.delExp);save();if(back)nav("expenses");else render();}return;}
+ if(t.dataset.dupInc){const src=S.income.find(x=>x.id===t.dataset.dupInc);if(src){const tpl={...src,date:todayISO()};delete tpl.id;openIncome(tpl);}return;}
+ if(t.dataset.qedit){_qe=t.dataset.qedit;render();return;}
+ if(t.dataset.qiedit){_qi=t.dataset.qiedit;render();return;}
+ if(t.dataset.qiAdv){const rec=S.income.find(x=>x.id===t.dataset.qiAdv);if(rec){const v=qiValues();if(isNaN(v.amount))v.amount=rec.amount;const draft={...rec,...v};_qi=null;render();openIncome(draft);}return;}
+ if(t.dataset.qeAdv){const rec=S.expenses.find(x=>x.id===t.dataset.qeAdv);if(rec){const v=qeValues();if(isNaN(v.amount))v.amount=rec.amount;if(!v.vendor)v.vendor=rec.vendor;const draft={...rec,...v};_qe=null;render();openExpense(draft);}return;}
+ if(t.dataset.dupExp){const src=S.expenses.find(x=>x.id===t.dataset.dupExp);if(src){const tpl={...src,date:todayISO()};delete tpl.id;openExpense(tpl);}return;}
+ if(t.dataset.editInc){openIncome(S.income.find(x=>x.id===t.dataset.editInc));return;}
+ if(t.dataset.delInc){if(confirm("Delete?")){S.income=S.income.filter(x=>x.id!==t.dataset.delInc);save();render();}return;}
+ if(t.dataset.editProp){openProperty(S.properties.find(x=>x.id===t.dataset.editProp));return;}
+ if(t.dataset.delProp){if(confirm("Delete property?")){S.properties=S.properties.filter(x=>x.id!==t.dataset.delProp);save();render();}return;}
+ if(t.dataset.editVendor){openVendor(S.vendors.find(x=>x.id===t.dataset.editVendor));return;}
+ if(t.dataset.delVendor){const v=S.vendors.find(x=>x.id===t.dataset.delVendor);const ct=v?S.expenses.filter(x=>x.vendor===v.name).length:0;const msg=ct?`Delete ${v.name}? ${ct} expense${ct!==1?"s":""} already logged under them will keep showing "${v.name}" as the merchant — they just won't auto-fill a category next time.`:`Delete ${v?.name||"this vendor"}?`;if(confirm(msg)){S.vendors=S.vendors.filter(x=>x.id!==t.dataset.delVendor);save();render();}return;}
+ if(t.dataset.editLease!=null){const lid=t.dataset.editLease;if(lid){openLease(S.leases.find(x=>x.id===lid));}else{openLease(null,t.dataset.lp||"",t.dataset.lu||"");}return;}
+ if(t.dataset.vacate){const[pid,uid2]=t.dataset.vacate.split(":");const prop=S.properties.find(p=>p.id===pid),unit=prop?.units.find(u=>u.id===uid2);const existing=S.leases.filter(x=>x.propertyId===pid&&x.unitId===uid2);const hasLease=existing.length>0;const who=existing[0]?.tenantName||unit?.tenant||"this tenant";if(confirm(hasLease?`Mark ${esc(who)}’s unit vacant? Their lease moves to Previous tenants — you can restore it there if this was a mistake.`:"Mark this unit vacant?")){vacateUnit(pid,uid2);save();render();}return;}
+ if(t.dataset.deposit){openDeposit(t.dataset.deposit);return;}
+ if(t.dataset.waive){openWaiveFee(t.dataset.waive);return;}
+ if(t.dataset.restore){
+  const rec=S.leaseHistory.find(x=>x.id===t.dataset.restore);if(!rec)return;
+  const blocking=S.leases.find(x=>x.propertyId===rec.propertyId&&x.unitId===rec.unitId);
+  if(blocking){alert(`${esc(unitLabel(rec.propertyId,rec.unitId)||"That unit")} at ${esc(propName(rec.propertyId))} already has an active lease (${esc(blocking.tenantName||"a tenant")}). Vacate that one first, then restore this record.`);return;}
+  if(!confirm(`Restore ${esc(rec.tenantName||"this tenant")} to ${esc(propName(rec.propertyId))} ${esc(unitLabel(rec.propertyId,rec.unitId))} as the active lease?`))return;
+  const restored={...rec};delete restored.movedOut;
+  S.leases.push(restored);
+  const u=S.properties.find(p=>p.id===rec.propertyId)?.units.find(x=>x.id===rec.unitId);
+  if(u)u.tenant=rec.tenantName||"";
+  S.leaseHistory=S.leaseHistory.filter(x=>x.id!==rec.id);
+  save();render();
+  return;
+ }
+ if(t.dataset.editHist){openPastTenant(S.leaseHistory.find(x=>x.id===t.dataset.editHist));return;}
+ if(t.dataset.delHist){const h=S.leaseHistory.find(x=>x.id===t.dataset.delHist);if(confirm(`Remove ${h?.tenantName||"this record"} from previous tenants?`)){S.leaseHistory=S.leaseHistory.filter(x=>x.id!==t.dataset.delHist);save();render();}return;}
+ if(t.dataset.dlDoc){const l=S.leases.find(x=>x.id===t.dataset.dlDoc);if(l)downloadDoc(l);return;}
+ if(t.dataset.gotoprop){const pid=t.dataset.gotoprop;if(pid&&S.properties.find(p=>p.id===pid)){nav("propertyDetail",pid);}return;}
+ if(t.dataset.setfilter){try{const o=JSON.parse(t.dataset.setfilter);Object.assign(S.filters,o);if(o.view){const v=o.view;delete S.filters.view;nav(v);}else{render();}}catch(e){}return;}
+ if(t.dataset.sortcol&&t.dataset.sortkey){toggleSort(t.dataset.sortkey,t.dataset.sortcol);return;}
+});
+
+/* ===== KEYBOARD ===== */
+document.addEventListener("keydown",e=>{
+ const modal=document.querySelector('.overlay');
+ if(e.key==="Escape"){
+  if(modal){closeModal();}
+  else if(S.view==="propertyDetail"){history.back();}
+  return;
+ }
+ if(e.key==="Enter"&&modal){
+  if(document.activeElement?.tagName==="TEXTAREA")return;
+  const btn=document.querySelector('.modal .btn-primary');
+  if(btn&&!btn.disabled){e.preventDefault();btn.click();}
+ }
+});
+
+/* ===== BOOT ===== */
+(async()=>{
+ document.getElementById('content').innerHTML=`<div class="empty" style="padding:80px 20px"><div style="font-size:16px;color:var(--ink);font-weight:600;margin-bottom:6px">Loading${IS_DEMO?" demo":" your data"}...</div><div style="color:var(--muted)">${IS_DEMO?"Sample data, nothing saved":"Connecting to database"}</div></div>`;
+ await loadData();applyPath();render();
+ if(!IS_DEMO&&GOOGLE_CLIENT_ID&&S.drive&&S.drive.enabled){
+  try{await driveBackup(false);}catch(e){console.warn("Drive backup skipped:",e.message);}
+ }
+ if(IS_DEMO){
+  setSyncColor('#f59e0b');
+  const dot=document.getElementById('syncDot');if(dot){const lbl=dot.parentElement;if(lbl)lbl.childNodes[lbl.childNodes.length-1].textContent=' Demo mode';}
+  const dotM=document.getElementById('syncDotM');if(dotM)dotM.title='Demo mode';
+  const top=document.getElementById('topbar')||document.querySelector('.topbar');
+  const b=document.createElement('div');b.className='demo-banner';b.innerHTML='<b>Demo</b> · sample data, changes are not saved. <a href="https://loft-app.danny-maller.workers.dev" style="color:#fff;text-decoration:underline">This is Loft, a property manager.</a>';
+  document.body.appendChild(b);document.body.classList.add('has-demo-banner');
+ }
+})();
+</script>
+</body>
+</html>
