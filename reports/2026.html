@@ -80,8 +80,6 @@ a:hover { color: var(--ink); }
 .rail a.active .rail-num { color: var(--ink); }
 @media (min-width: 1300px) {
   .rail { display: block; }
-  .section, .boundary-inner, .footer-inner, .footer-bottom { padding-left: 230px; }
-  .boundary { padding-left: 0; }
 }
 
 /* MOBILE SECTION MENU (floating, bottom left) */
@@ -207,6 +205,11 @@ a:hover { color: var(--ink); }
 .footer-bottom { max-width: 1240px; margin: 40px auto 0; padding-top: 24px; border-top: 1px solid var(--cream); font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--cream); display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; align-items: center; font-weight: 500; }
 .footer-credit { font-family: var(--sans); font-size: 14px; text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--cream); }
 .footer-credit a { font-weight: 700; text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
+/* RAIL CLEARANCE. Keep this last: .section sets its own padding, so an earlier rule gets overridden.
+   Content starts at least 224px from the left edge. Wide screens already have that room and keep the normal 24px. */
+@media (min-width: 1300px) {
+  .section, .boundary-inner, .footer-inner, .footer-bottom { padding-left: max(24px, calc(224px - (100vw - 1240px) / 2)); }
+}
 </style>
 </head>
 <body>
